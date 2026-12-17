@@ -1,0 +1,118 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ServeAnimation from '../../components/ServeAnimation.astro';
+import { EFFECTS, LENGTHS, LEVELS, SIDES } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<Base title={d.title} description={d.summary}>
+  <p class="crumbs"><a href={url('services/')}>← Tous les services</a></p>
+
+  <header class="head">
+    <h1>{d.title}</h1>
+    <div class="chips">
+      <span class={`chip level-${d.level}`}>{LEVELS[d.level].label}</span>
+      <span class="chip">{SIDES[d.side]}</span>
+      {d.effects.map((e) => <span class="chip">{EFFECTS[e]}</span>)}
+      <span class="chip">{LENGTHS[d.length]}</span>
+    </div>
+    <p class="summary">{d.summary}</p>
+    <p class="goal"><strong>Objectif :</strong> {d.goal}</p>
+  </header>
+
+  <ServeAnimation data={d.animation} title={d.title} />
+
+  <p class="legend">
+    <span><i class="dot ball"></i> balle</span>
+    <span><i class="dot racket"></i> raquette</span>
+    <span><i class="dot bounce"></i> rebonds numérotés</span>
+    <span>Pointillés : trajectoire complète. Le trait sur la balle montre sa rotation.</span>
+  </p>
+
+  <article class="prose">
+    <Content />
+  </article>
+
+  {
+    d.video && (
+      <p class="video">
+        🎥 Vidéo de référence : <a href={d.video.url} target="_blank" rel="noopener">{d.video.label}</a>
+      </p>
+    )
+  }
+</Base>
+
+<style>
+  .crumbs {
+    margin: 0 0 0.5rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .head h1 {
+    margin: 0 0 0.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .summary {
+    font-size: 1.1rem;
+    max-width: 65ch;
+  }
+  .goal {
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    max-width: 70ch;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    border-radius: 50%;
+    vertical-align: middle;
+  }
+  .dot.ball {
+    background: var(--accent);
+  }
+  .dot.racket {
+    background: var(--racket);
+    border-radius: 2px;
+  }
+  .dot.bounce {
+    background: #fff;
+    border: 2px solid var(--accent-strong);
+  }
+  .prose {
+    max-width: 70ch;
+  }
+  .prose :global(h2) {
+    font-size: 1.25rem;
+    margin-top: 2rem;
+  }
+  .prose :global(li) {
+    margin-bottom: 0.3rem;
+  }
+  .video {
+    margin-top: 2rem;
+  }
+</style>

@@ -1,0 +1,125 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { EFFECTS, LENGTHS, LEVELS, SIDES } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const levels = Object.entries(LEVELS) as [keyof typeof LEVELS, (typeof LEVELS)[keyof typeof LEVELS]][];
+---
+
+<Base title="Services" description="Les services du tennis de table expliqués et animés.">
+  <h1>Services</h1>
+  <p class="lead">Classés du plus simple au plus avancé. Chaque fiche montre la trajectoire et l’effet, puis détaille le geste, les erreurs fréquentes et un exercice.</p>
+
+  <details class="rules">
+    <summary>Rappel : les règles d’un service valable</summary>
+    <ul>
+      <li>La balle repose à plat dans la paume ouverte et immobile de la main libre.</li>
+      <li>Tu la lances verticalement d’au moins 16 cm, sans effet, et tu la frappes en redescente.</li>
+      <li>Du début du service à la frappe, la balle reste au-dessus du niveau de la table et derrière ta ligne de fond.</li>
+      <li>Tu ne caches pas la balle à l’adversaire avec ton corps ou ton bras libre : dégage-le dès le lancer.</li>
+      <li>La balle rebondit d’abord de ton côté, puis passe le filet et rebondit chez l’adversaire.</li>
+    </ul>
+  </details>
+
+  {
+    levels.map(([key, level]) => {
+      const list = services.filter((s) => s.data.level === key);
+      return (
+        <section class="level">
+          <h2>
+            {level.label} <span class="hint">{level.hint}</span>
+          </h2>
+          {list.length === 0 ? (
+            <p class="empty">Fiches à venir.</p>
+          ) : (
+            <div class="cards">
+              {list.map((s) => (
+                <a class="card" href={url(`services/${s.id}/`)}>
+                  <h3>{s.data.title}</h3>
+                  <p>{s.data.summary}</p>
+                  <div class="chips">
+                    <span class="chip">{SIDES[s.data.side]}</span>
+                    {s.data.effects.map((e) => (
+                      <span class="chip">{EFFECTS[e]}</span>
+                    ))}
+                    <span class="chip">{LENGTHS[s.data.length]}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    })
+  }
+</Base>
+
+<style>
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+  .lead {
+    color: var(--muted);
+    max-width: 65ch;
+  }
+  .rules {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    margin: 1.25rem 0;
+  }
+  .rules summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .level h2 {
+    font-size: 1.3rem;
+    margin-top: 2rem;
+  }
+  .hint {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 0.4rem;
+  }
+  .empty {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: inherit;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+  }
+  .card:hover {
+    border-color: var(--accent);
+  }
+  .card h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+</style>

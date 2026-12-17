@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import { url } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Fiches et animations pour progresser au tennis de table en club.' } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: url('services/'), label: 'Services', ready: true },
+  { href: '#', label: 'Retours de service', ready: false },
+  { href: '#', label: 'Exercices', ready: false },
+  { href: '#', label: 'Matériel', ready: false },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <title>{title} · Ping Pong Club</title>
+  </head>
+  <body>
+    <header>
+      <div class="container bar">
+        <a class="brand" href={url()}>🏓 Ping Pong Club</a>
+        <nav aria-label="Principale">
+          {
+            nav.map((n) =>
+              n.ready ? (
+                <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>
+                  {n.label}
+                </a>
+              ) : (
+                <span class="soon" title="Bientôt">
+                  {n.label}
+                </span>
+              ),
+            )
+          }
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+    <footer class="container">
+      <p>Fiches d'entraînement pour joueurs droitiers de club. Les animations sont des schémas : elles montrent la trajectoire et l'effet, pas une reproduction exacte du geste.</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.8rem;
+    padding-bottom: 0.8rem;
+  }
+  .brand {
+    font-weight: 800;
+    text-decoration: none;
+    color: var(--text);
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--text);
+  }
+  nav a[aria-current='page'] {
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+  .soon {
+    color: var(--muted);
+    opacity: 0.6;
+  }
+  main {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+  }
+</style>
