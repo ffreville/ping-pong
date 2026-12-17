@@ -8,7 +8,7 @@ length: court
 summary: Le service le plus joué en club. Servi du coin revers, il combine effet latéral et coupé pour gêner la remise.
 goal: "Rendre la remise imprécise : la balle de l'adversaire part sur sa droite (ton côté revers) et a tendance à remonter."
 animation:
-  player: { x: -50, y: 52 }
+  player: { x: -57, y: 47, z: 6, facing: -60, twist: [-15, 20] }
   spin: { top: -0.6, side: -0.8 }
   ball:
     - { t: 0, x: -14, y: 48, z: 4 }
@@ -17,11 +17,11 @@ animation:
     - { t: 1.25, x: 185, y: 46, z: 0, apex: 22, curve: -6, bounce: true }
     - { t: 1.6, x: 228, y: 38, z: 0, apex: 9, curve: -3, bounce: true }
   racket:
-    - { t: 0, x: -30, y: 30, z: 15, yaw: 60, pitch: 30 }
-    - { t: 0.3, x: -24, y: 18, z: 34, yaw: 70, pitch: 40 }
-    - { t: 0.55, x: -13, y: 40, z: 9, yaw: 75, pitch: 55 }
-    - { t: 0.72, x: -8, y: 62, z: 6, yaw: 80, pitch: 55 }
-    - { t: 1.3, x: -30, y: 30, z: 15, yaw: 60, pitch: 30 }
+    - { t: 0, x: -25, y: 25, z: 8, yaw: 20, pitch: 30 }
+    - { t: 0.3, x: -22, y: 15, z: 34, yaw: 10, pitch: 30 }
+    - { t: 0.55, x: -13, y: 44, z: 10, yaw: 10, pitch: 32 }
+    - { t: 0.72, x: -8, y: 58, z: 6, yaw: 15, pitch: 35 }
+    - { t: 1.3, x: -2, y: 36, z: 18, yaw: 0, pitch: 10 }
   events:
     - { t: 0, label: Lancer, detail: "Dans le coin revers, corps de profil, épaule gauche vers la table." }
     - { t: 0.3, label: Armé, detail: "Raquette haute, à droite de la balle, coude levé. Prise relâchée entre le pouce et l'index." }

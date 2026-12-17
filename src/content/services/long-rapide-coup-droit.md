@@ -8,7 +8,7 @@ length: long
 summary: Une balle tendue et rapide dans le coin revers adverse. À glisser entre deux services courts pour surprendre.
 goal: Surprendre un adversaire collé à la table et l'obliger à bloquer en retard.
 animation:
-  player: { x: -50, y: 52 }
+  player: { x: -57, y: 47, z: 6, facing: -60, twist: [-20, 20] }
   spin: { top: 0.5, side: -0.4 }
   ball:
     - { t: 0, x: -14, y: 48, z: 4 }
@@ -17,11 +17,11 @@ animation:
     - { t: 1.0, x: 258, y: -56, z: 0, apex: 22, curve: -6, bounce: true }
     - { t: 1.22, x: 330, y: -78, z: 24, apex: 26 }
   racket:
-    - { t: 0, x: -30, y: 30, z: 15, yaw: 50, pitch: 20 }
-    - { t: 0.3, x: -32, y: 22, z: 26, yaw: 40, pitch: 10 }
+    - { t: 0, x: -25, y: 25, z: 8, yaw: 30, pitch: 20 }
+    - { t: 0.3, x: -20, y: 18, z: 28, yaw: 35, pitch: 10 }
     - { t: 0.55, x: -14, y: 40, z: 10, yaw: 20, pitch: 5 }
-    - { t: 0.7, x: 14, y: 50, z: 14, yaw: 20, pitch: 0 }
-    - { t: 1.3, x: -30, y: 30, z: 15, yaw: 50, pitch: 20 }
+    - { t: 0.7, x: -6, y: 46, z: 16, yaw: 20, pitch: 0 }
+    - { t: 1.3, x: -2, y: 36, z: 18, yaw: 0, pitch: 10 }
   events:
     - { t: 0, label: Lancer, detail: "Même position et même lancer que pour le pendulaire court : l'adversaire ne doit rien voir venir." }
     - { t: 0.3, label: Armé, detail: "Raquette un peu plus en arrière, face presque verticale." }

@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ServeAnimation from '../../components/ServeAnimation.astro';
+import ContactZoom from '../../components/ContactZoom.astro';
 import { EFFECTS, LENGTHS, LEVELS, SIDES } from '../../lib/labels';
 import { url } from '../../lib/url';
 
@@ -33,11 +34,13 @@ const d = entry.data;
   <ServeAnimation data={d.animation} title={d.title} />
 
   <p class="legend">
-    <span><i class="dot ball"></i> balle</span>
-    <span><i class="dot racket"></i> raquette</span>
-    <span><i class="dot bounce"></i> rebonds numérotés</span>
-    <span>Pointillés : trajectoire complète. Le trait sur la balle montre sa rotation.</span>
+    <span><i class="dot ball"></i> balle (les bandes montrent sa rotation)</span>
+    <span><i class="dot racket"></i> raquette : rouge = face qui frappe, noir = l'autre face</span>
+    <span><i class="dash"></i> trajet de la raquette ; les raquettes transparentes montrent le mouvement</span>
+    <span><i class="dot bounce"></i> rebonds</span>
   </p>
+
+  <ContactZoom data={d.animation} />
 
   <article class="prose">
     <Content />
@@ -98,9 +101,15 @@ const d = entry.data;
     background: var(--racket);
     border-radius: 2px;
   }
+  .dash {
+    display: inline-block;
+    width: 1.4em;
+    border-top: 2px dotted var(--racket);
+    vertical-align: middle;
+  }
   .dot.bounce {
     background: #fff;
-    border: 2px solid var(--accent-strong);
+    border: 3px solid #fde047;
   }
   .prose {
     max-width: 70ch;

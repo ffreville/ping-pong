@@ -1,62 +1,21 @@
-import {
-  ballAt,
-  contactTime,
-  racketAt,
-  racketNormal,
-  sampleBall,
-  totalDuration,
-  type ServeAnimationData,
-  type Vec3,
-} from './serve-engine';
+import { contactTime, prepareRacket, totalDuration, type ServeAnimationData } from './serve-engine';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
-const BLADE = 16; // largeur d'une raquette, en cm
-const LOOP_PAUSE = 0.9; // secondes réelles entre deux boucles
+const LOOP_PAUSE = 1.2; // secondes réelles entre deux boucles
+const SLOWMO_WINDOW = 0.14; // secondes autour du contact jouées au ralenti
+const SLOWMO_FACTOR = 0.25;
 
-type View = 'side' | 'top';
-
-/** Projection d'un point 3D dans chaque vue (unités SVG = cm). */
-const project: Record<View, (p: Vec3) => [number, number]> = {
-  side: (p) => [p.x, -p.z],
-  top: (p) => [p.x, -p.y],
-};
-
-function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number> = {}) {
-  const node = document.createElementNS(SVG_NS, name);
-  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-  return node;
-}
-
-function pathOf(points: Vec3[], view: View): string {
-  return points
-    .map((p, i) => {
-      const [x, y] = project[view](p);
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
-    .join(' ');
-}
-
-interface ViewLayer {
-  svg: SVGSVGElement;
-  traveled: SVGPathElement;
-  bounces: SVGGElement;
-  racket: SVGLineElement;
-  ball: SVGGElement;
-  ballBody: SVGCircleElement;
-  seam: SVGLineElement;
-}
-
+/** Pilote le temps de l'animation et les contrôles ; la scène 3D est chargée à la demande. */
 export class ServePlayer {
   private data: ServeAnimationData;
   private duration: number;
   private contact: number;
   private t = 0;
   private speed = 0.5;
+  private slowmo = true;
   private playing = false;
   private last = 0;
   private endWait = 0;
-  private spinAngle = { side: 0, top: 0 };
-  private layers: Record<View, ViewLayer>;
+  private scene: { update(t: number): void; setCamera(p: unknown): void } | null = null;
   private caption: HTMLElement;
   private captionDetail: HTMLElement;
   private playBtn: HTMLButtonElement;
@@ -76,64 +35,55 @@ export class ServePlayer {
     this.progress = q('[data-role="progress"]');
     this.eventButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-role="event"]'));
 
-    this.layers = {
-      side: this.buildLayer(q('[data-view="side"]'), 'side'),
-      top: this.buildLayer(q('[data-view="top"]'), 'top'),
-    };
-
     this.bindControls();
-    this.render();
+    this.renderUi();
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const e of entries) {
-            if (e.isIntersecting && !this.playing && this.t === 0) this.play();
-            if (!e.isIntersecting && this.playing) this.pause();
-          }
-        },
-        { threshold: 0.4 },
-      );
-      io.observe(root);
-    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) void this.ensureScene();
+          if (e.isIntersecting && !this.playing && this.t === 0 && !this.reducedMotion()) this.play();
+          if (!e.isIntersecting && this.playing) this.pause();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(root);
   }
 
-  /** Ajoute dans une vue la trajectoire fantôme, la trace, la raquette et la balle. */
-  private buildLayer(svg: SVGSVGElement, view: View): ViewLayer {
-    const layer = el('g');
+  private reducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
 
-    if (view === 'top') {
-      const { x, y } = this.data.player;
-      const player = el('g', { class: 'player', transform: `translate(${x} ${-y})` });
-      player.append(
-        el('ellipse', { cx: 0, cy: 0, rx: 12, ry: 26 }),
-        el('circle', { cx: 0, cy: 0, r: 9, class: 'player-head' }),
-      );
-      layer.append(player);
-    }
+  private loading: Promise<void> | null = null;
 
-    const ghost = el('path', {
-      class: 'ghost',
-      d: pathOf(sampleBall(this.data.ball, this.contact, this.data.ball.at(-1)!.t), view),
-    });
-    const toss = el('path', {
-      class: 'ghost ghost-toss',
-      d: pathOf(sampleBall(this.data.ball, 0, this.contact), view),
-    });
-    const traveled = el('path', { class: 'traveled' });
-    const bounces = el('g', { class: 'bounces' });
-    const racket = el('line', { class: 'racket' });
-
-    const r = view === 'side' ? 3 : 3.5;
-    const ball = el('g', { class: 'ball' });
-    const ballBody = el('circle', { r });
-    const seam = el('line', { x1: -r, y1: 0, x2: r, y2: 0, class: 'seam' });
-    ball.append(ballBody, seam);
-
-    layer.append(toss, ghost, traveled, bounces, racket, ball);
-    svg.append(layer);
-    return { svg, traveled, bounces, racket, ball, ballBody, seam };
+  /** Charge Three.js seulement quand l'animation devient visible. */
+  private ensureScene() {
+    if (this.loading) return this.loading;
+    this.loading = (async () => {
+      const host = this.root.querySelector<HTMLElement>('[data-role="stage"]')!;
+      try {
+        const { ServeScene, CAMERAS } = await import('./serve-scene');
+        const scene = new ServeScene(host, this.data, prepareRacket(this.data), this.contact);
+        this.scene = scene as unknown as typeof this.scene;
+        host.classList.add('ready');
+        if (import.meta.env.DEV) Object.assign(host, { __scene: scene, __cams: CAMERAS });
+        this.root.querySelectorAll<HTMLButtonElement>('[data-role="camera"]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const preset = CAMERAS.find((c) => c.id === b.dataset.camera);
+            if (preset) scene.setCamera(preset);
+            this.root
+              .querySelectorAll('[data-role="camera"]')
+              .forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          });
+        });
+        scene.update(this.t);
+      } catch (err) {
+        console.error(err);
+        host.classList.add('failed');
+      }
+    })();
+    return this.loading;
   }
 
   private bindControls() {
@@ -151,6 +101,12 @@ export class ServePlayer {
           .querySelectorAll('[data-role="speed"]')
           .forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
       });
+    });
+
+    const slow = this.root.querySelector<HTMLButtonElement>('[data-role="slowmo"]');
+    slow?.addEventListener('click', () => {
+      this.slowmo = !this.slowmo;
+      slow.setAttribute('aria-pressed', String(this.slowmo));
     });
 
     this.root.querySelector('[data-role="prev"]')?.addEventListener('click', () => this.stepEvent(-1));
@@ -199,10 +155,6 @@ export class ServePlayer {
   seek(t: number) {
     this.t = Math.min(Math.max(t, 0), this.duration);
     this.endWait = 0;
-    // angle de rotation cohérent avec la position, pour un rendu stable en pas-à-pas
-    const spun = Math.max(this.t - this.contact, 0);
-    this.spinAngle.side = this.data.spin.top * spun * 1400;
-    this.spinAngle.top = -this.data.spin.side * spun * 1400;
     this.render();
   }
 
@@ -215,85 +167,20 @@ export class ServePlayer {
       this.endWait += dt;
       if (this.endWait > LOOP_PAUSE) this.seek(0);
     } else {
-      const step = dt * this.speed;
-      this.t = Math.min(this.t + step, this.duration);
-      if (this.t > this.contact) {
-        this.spinAngle.side += this.data.spin.top * step * 1400;
-        this.spinAngle.top += -this.data.spin.side * step * 1400;
-      }
+      const near = this.slowmo && Math.abs(this.t - this.contact) < SLOWMO_WINDOW;
+      this.t = Math.min(this.t + dt * this.speed * (near ? SLOWMO_FACTOR : 1), this.duration);
       this.render();
     }
     this.raf = requestAnimationFrame(this.tick);
   };
 
   private render() {
+    this.scene?.update(this.t);
+    this.renderUi();
+  }
+
+  private renderUi() {
     const { data, t } = this;
-    const ball = ballAt(data.ball, t);
-    const racket = racketAt(data.racket, t);
-    const lastBallT = data.ball.at(-1)!.t;
-
-    for (const view of ['side', 'top'] as View[]) {
-      const L = this.layers[view];
-
-      // balle
-      if (ball && t <= lastBallT) {
-        const [bx, by] = project[view](ball);
-        const angle = view === 'side' ? this.spinAngle.side : this.spinAngle.top;
-        const scale = view === 'top' ? 1 + Math.max(ball.z, 0) * 0.012 : 1;
-        L.ball.setAttribute('transform', `translate(${bx} ${by}) rotate(${angle}) scale(${scale})`);
-        L.ball.style.opacity = '1';
-      } else {
-        L.ball.style.opacity = '0';
-      }
-
-      // trace parcourue depuis le contact
-      L.traveled.setAttribute(
-        'd',
-        t > this.contact ? pathOf(sampleBall(data.ball, this.contact, Math.min(t, lastBallT)), view) : '',
-      );
-
-      // rebonds déjà passés
-      L.bounces.replaceChildren();
-      let n = 0;
-      for (const p of data.ball) {
-        if (!p.bounce) continue;
-        n++;
-        if (p.t > t) continue;
-        const [x, y] = project[view](p);
-        const g = el('g', { transform: `translate(${x} ${y})` });
-        g.append(el('circle', { r: view === 'top' ? 6 : 4 }));
-        if (view === 'top') {
-          const label = el('text', { y: 2.2, 'text-anchor': 'middle' });
-          label.textContent = String(n);
-          g.append(label);
-        }
-        L.bounces.append(g);
-      }
-
-      // raquette : segment perpendiculaire à la normale projetée
-      if (racket) {
-        const nrm = racketNormal(racket);
-        const [nx, ny] = view === 'side' ? [nrm.x, -nrm.z] : [nrm.x, -nrm.y];
-        let dx = -ny;
-        let dy = nx;
-        const len = Math.hypot(dx, dy);
-        if (len < 0.15) {
-          dx = view === 'side' ? 1 : 0;
-          dy = view === 'side' ? 0 : 1;
-        } else {
-          dx /= len;
-          dy /= len;
-        }
-        const [cx, cy] = project[view](racket);
-        const h = BLADE / 2;
-        L.racket.setAttribute('x1', String(cx - dx * h));
-        L.racket.setAttribute('y1', String(cy - dy * h));
-        L.racket.setAttribute('x2', String(cx + dx * h));
-        L.racket.setAttribute('y2', String(cy + dy * h));
-      }
-    }
-
-    // légende de l'étape en cours
     const current = [...data.events].reverse().find((e) => e.t <= t + 1e-3);
     this.caption.textContent = current?.label ?? 'Prêt';
     this.captionDetail.textContent = current?.detail ?? '';

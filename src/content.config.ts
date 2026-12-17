@@ -37,7 +37,14 @@ const services = defineCollection({
     goal: z.string(),
     video: z.object({ label: z.string(), url: z.url() }).optional(),
     animation: z.object({
-      player: z.object({ x: z.number(), y: z.number() }),
+      player: z.object({
+        x: z.number(),
+        y: z.number(),
+        z: z.number().optional(),
+        facing: z.number().optional(),
+        readyFacing: z.number().optional(),
+        twist: z.tuple([z.number(), z.number()]).optional(),
+      }),
       spin: z.object({ top: z.number().min(-1).max(1), side: z.number().min(-1).max(1) }),
       ball: z.array(point).min(2),
       racket: z.array(racketKey).min(1),

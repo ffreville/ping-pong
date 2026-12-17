@@ -1,5 +1,6 @@
 ---
-import { TABLE, type ServeAnimationData } from '../lib/serve-engine';
+import { CAMERAS } from '../lib/cameras';
+import type { ServeAnimationData } from '../lib/serve-engine';
 
 interface Props {
   data: ServeAnimationData;
@@ -7,8 +8,6 @@ interface Props {
 }
 
 const { data, title } = Astro.props;
-const L = TABLE.length;
-const W = TABLE.halfWidth;
 const fmt = (t: number) => t.toFixed(3);
 ---
 
@@ -18,32 +17,21 @@ const fmt = (t: number) => t.toFixed(3);
     <span data-role="caption-detail"></span>
   </div>
 
-  <div class="views">
-    <div class="view">
-      <span class="view-label">Vue de côté</span>
-      <svg data-view="side" viewBox="-100 -62 440 92" role="img" aria-label={`${title} : vue de côté`}>
-        <line class="floor-hint" x1="-100" y1="0" x2="340" y2="0" />
-        <rect class="table-side" x="0" y="0" width={L} height="3" />
-        <line class="leg" x1="20" y1="3" x2="20" y2="30" />
-        <line class="leg" x1={L - 20} y1="3" x2={L - 20} y2="30" />
-        <line class="net" x1={TABLE.net} y1="0" x2={TABLE.net} y2={-TABLE.netHeight} />
-        <text class="tag" x="-95" y="24">Toi</text>
-        <text class="tag" x="335" y="24" text-anchor="end">Adversaire</text>
-      </svg>
-    </div>
+  <div class="stage" data-role="stage" role="img" aria-label={`${title} : animation 3D du service`}>
+    <p class="stage-msg loading">Chargement de la scène 3D…</p>
+    <p class="stage-msg error">Impossible d’afficher la 3D sur cet appareil.</p>
+    <span class="hint">Glisse pour tourner, molette ou pincement pour zoomer</span>
+  </div>
 
-    <div class="view">
-      <span class="view-label">Vue de dessus</span>
-      <svg data-view="top" viewBox="-100 -92 440 184" role="img" aria-label={`${title} : vue de dessus`}>
-        <rect class="table-top" x="0" y={-W} width={L} height={W * 2} />
-        <line class="center-line" x1="0" y1="0" x2={L} y2="0" />
-        <line class="net-top" x1={TABLE.net} y1={-W - 8} x2={TABLE.net} y2={W + 8} />
-        <text class="tag" x={L - 4} y={-W + 11} text-anchor="end">CD adverse</text>
-        <text class="tag" x={L - 4} y={W - 5} text-anchor="end">RV adverse</text>
-        <text class="tag" x="4" y={-W + 11}>ton revers</text>
-        <text class="tag" x="4" y={W - 5}>ton coup droit</text>
-      </svg>
-    </div>
+  <div class="cameras" role="group" aria-label="Point de vue">
+    <span class="label">Point de vue :</span>
+    {
+      CAMERAS.map((c, i) => (
+        <button type="button" data-role="camera" data-camera={c.id} aria-pressed={i === 0 ? "true" : "false"}>
+          {c.label}
+        </button>
+      ))
+    }
   </div>
 
   <div class="controls">
@@ -56,6 +44,7 @@ const fmt = (t: number) => t.toFixed(3);
       <button type="button" data-role="speed" data-speed="0.5" aria-pressed="true">×½</button>
       <button type="button" data-role="speed" data-speed="0.2" aria-pressed="false">×⅕</button>
     </span>
+    <button type="button" data-role="slowmo" aria-pressed="true" title="Ralentit automatiquement autour du contact">Ralenti au contact</button>
     <input type="range" data-role="progress" min="0" step="0.005" value="0" aria-label="Position dans l’animation" />
   </div>
 
@@ -99,112 +88,54 @@ const fmt = (t: number) => t.toFixed(3);
   .anim-caption span {
     color: var(--muted);
   }
-  .views {
-    display: grid;
-    gap: 0.5rem;
-  }
-  .view {
+  .stage {
     position: relative;
-    background: var(--floor);
     border-radius: 10px;
     overflow: hidden;
+    background: #e9edf2;
+    min-height: 260px;
+    touch-action: none;
   }
-  .view-label {
+  .stage :global(canvas) {
+    display: block;
+  }
+  .stage-msg {
     position: absolute;
-    top: 0.4rem;
-    left: 0.6rem;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
     color: var(--muted);
   }
-  svg {
-    display: block;
-    width: 100%;
-    height: auto;
+  .stage .error,
+  .stage:global(.ready) .loading,
+  .stage:global(.failed) .loading {
+    display: none;
   }
-  svg :global(.table-top) {
-    fill: var(--table);
-    stroke: #fff;
-    stroke-width: 2;
+  .stage:global(.failed) .error {
+    display: grid;
   }
-  svg :global(.table-side) {
-    fill: var(--table);
+  .hint {
+    position: absolute;
+    right: 0.6rem;
+    bottom: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: rgb(255 255 255 / 0.75);
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    pointer-events: none;
   }
-  svg :global(.leg) {
-    stroke: #9ca3af;
-    stroke-width: 2;
-  }
-  svg :global(.floor-hint) {
-    stroke: transparent;
-  }
-  svg :global(.center-line) {
-    stroke: #fff;
-    stroke-width: 0.6;
-    opacity: 0.7;
-  }
-  svg :global(.net),
-  svg :global(.net-top) {
-    stroke: #111827;
-    stroke-width: 2;
-  }
-  svg :global(.tag) {
-    font-size: 8px;
-    fill: var(--muted);
-  }
-  svg :global(.table-top ~ .tag) {
-    fill: #e5edf7;
-  }
-  svg :global(.ghost) {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 0.8;
-    stroke-dasharray: 3 3;
-    opacity: 0.45;
-  }
-  svg :global(.ghost-toss) {
-    stroke: var(--muted);
-  }
-  svg :global(.traveled) {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 1.6;
-  }
-  svg :global(.bounces circle) {
-    fill: #fff;
-    stroke: var(--accent-strong);
-    stroke-width: 1.2;
-  }
-  svg :global(.bounces text) {
-    font-size: 6px;
-    font-weight: 700;
-    fill: var(--accent-strong);
-  }
-  svg :global(.ball circle) {
-    fill: var(--accent);
-    stroke: #fff;
-    stroke-width: 0.6;
-  }
-  svg :global(.ball .seam) {
-    stroke: #7c2d12;
-    stroke-width: 0.9;
-  }
-  svg :global(.racket) {
-    stroke: var(--racket);
-    stroke-width: 3;
-    stroke-linecap: round;
-  }
-  svg :global(.player ellipse) {
-    fill: #cbd5e1;
-  }
-  svg :global(.player .player-head) {
-    fill: #64748b;
-  }
+  .cameras,
   .controls {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
+  }
+  .cameras .label {
+    font-size: 0.9rem;
+    color: var(--muted);
   }
   .controls input[type='range'] {
     flex: 1 1 160px;

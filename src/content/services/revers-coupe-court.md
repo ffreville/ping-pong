@@ -8,7 +8,7 @@ length: court
 summary: Le service de base par excellence. Une balle courte et coupée qui empêche l'adversaire d'attaquer directement.
 goal: Obliger l'adversaire à pousser (remise coupée) pour pouvoir attaquer la 3ᵉ balle.
 animation:
-  player: { x: -48, y: 12 }
+  player: { x: -63, y: 3, z: 4, facing: 0, twist: [20, -10] }
   spin: { top: -0.9, side: 0 }
   ball:
     - { t: 0, x: -15, y: 10, z: 4 }
@@ -17,11 +17,11 @@ animation:
     - { t: 1.25, x: 180, y: -2, z: 0, apex: 22, bounce: true }
     - { t: 1.6, x: 225, y: -6, z: 0, apex: 9, bounce: true }
   racket:
-    - { t: 0, x: -32, y: 22, z: 12, yaw: 0, pitch: 40 }
-    - { t: 0.3, x: -36, y: 30, z: 22, yaw: 30, pitch: 60 }
+    - { t: 0, x: -25, y: 8, z: 10, yaw: 0, pitch: 40 }
+    - { t: 0.3, x: -38, y: 22, z: 18, yaw: 30, pitch: 60 }
     - { t: 0.55, x: -14, y: 10, z: 10, yaw: -10, pitch: 70 }
     - { t: 0.75, x: 6, y: -4, z: 8, yaw: -20, pitch: 70 }
-    - { t: 1.3, x: -28, y: 12, z: 14, yaw: 0, pitch: 40 }
+    - { t: 1.3, x: -25, y: 8, z: 10, yaw: 0, pitch: 40 }
   events:
     - { t: 0, label: Lancer, detail: "Balle à plat dans la paume, lancer vertical d'au moins 16 cm." }
     - { t: 0.3, label: Armé, detail: "Raquette ouverte, ramenée près du ventre, poignet cassé vers l'arrière." }
