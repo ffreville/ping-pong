@@ -1,0 +1,137 @@
+# Exercices pensés pour trois joueurs sur une table.
+
+- id: bloqueur-contre-deux
+  title: "Le bloqueur contre deux"
+  players: [3]
+  level: bases
+  themes: [topspin, bloc, jeu-de-jambes]
+  duration: 12
+  material: []
+  type: regulier
+  summary: "Deux attaquants jouent à tour de rôle contre un bloqueur : personne n'attend."
+  setup: "A et B sont du même côté, l'un derrière l'autre. C bloque de l'autre côté."
+  steps:
+    - "A joue un topspin coup droit, puis se décale sur le côté."
+    - "B avance et joue la balle suivante, puis se décale à son tour."
+    - "C bloque toutes les balles vers le coup droit."
+    - "Changez de bloqueur toutes les 3 minutes."
+  tips:
+    - "Les attaquants doivent sortir vite : c'est aussi un exercice de déplacement."
+  success: "20 balles de suite sans faute."
+  variants:
+    - "C bloque alternativement coin coup droit et coin revers."
+
+- id: roi-de-la-table
+  title: "Roi de la table"
+  players: [3]
+  level: bases
+  themes: [tactique, service]
+  duration: 20
+  material: []
+  type: libre
+  summary: "Des points courts : le gagnant reste, le perdant laisse sa place."
+  setup: "Un joueur est le « roi » d'un côté de la table, les deux autres attendent de l'autre côté."
+  steps:
+    - "Le challenger sert et on joue un seul point."
+    - "S'il gagne, il devient roi et passe de l'autre côté."
+    - "S'il perd, il laisse la place au joueur suivant."
+    - "Le roi marque un point chaque fois qu'il gagne. Premier à 11."
+  tips:
+    - "Le roi ne sert jamais : il doit être solide à la remise."
+  success: "Rester roi au moins 3 points de suite."
+
+- id: multiballe-a-trois
+  title: "Multiballe tournante à trois"
+  players: [3]
+  level: bases
+  themes: [topspin, regularite]
+  duration: 15
+  material: [panier]
+  type: regulier
+  summary: "Un joueur distribue, un joue, un ramasse : on tourne à chaque série et personne ne reste inactif."
+  setup: "Un panier de balles. Rôles : distributeur, joueur, ramasseur."
+  steps:
+    - "Le distributeur envoie 20 balles (thème au choix : topspin, déplacement, ouverture)."
+    - "Le ramasseur remplit le panier pendant la série."
+    - "Rotation : le joueur devient ramasseur, le ramasseur devient distributeur, le distributeur devient joueur."
+    - "Faites 2 tours complets par thème."
+  tips:
+    - "Choisissez un thème différent pour chaque tour."
+  success: "Chaque joueur fait au moins 15 bons coups sur 20."
+
+- id: tournante
+  title: "La tournante"
+  players: [3]
+  level: bases
+  themes: [echauffement, jeu-de-jambes, regularite]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Le jeu de la tournante : on joue une balle et on court de l'autre côté de la table."
+  setup: "Les joueurs se mettent en file aux deux bouts de la table (2 d'un côté, 1 de l'autre)."
+  steps:
+    - "Le premier joueur joue la balle et part en courant vers l'autre côté de la table."
+    - "Le joueur d'en face renvoie et part à son tour."
+    - "Celui qui fait une faute perd une vie. Avec 3 vies, le dernier joueur gagne."
+  tips:
+    - "Joue simple et au centre de la table : le but est de garder la balle en jeu."
+  success: "10 balles sans faute au premier tour."
+  variants:
+    - "Plus de joueurs : la tournante marche aussi très bien à 4 ou 6."
+
+- id: double-alterne-un-seul
+  title: "Deux contre un en alternance"
+  players: [3]
+  level: intermediaire
+  themes: [jeu-de-jambes, regularite]
+  duration: 12
+  material: []
+  type: semi-libre
+  summary: "Deux joueurs jouent en alternance comme en double, le joueur seul doit couvrir toute la table."
+  setup: "A et B sont du même côté et jouent une balle chacun à tour de rôle. C est seul de l'autre côté."
+  steps:
+    - "A et B jouent alternativement, en variant les directions."
+    - "C renvoie tout, en se déplaçant sur toute la table."
+    - "Changez de joueur seul toutes les 3 minutes."
+  tips:
+    - "Joueur seul : reviens au centre après chaque coup."
+    - "A et B : comme en double, sortez vite après votre coup."
+  success: "Le joueur seul tient 15 échanges."
+
+- id: service-observateur
+  title: "Service – remise avec observateur"
+  players: [3]
+  level: intermediaire
+  themes: [service, remise]
+  duration: 15
+  material: [panier]
+  type: semi-libre
+  summary: "Un serveur, un relanceur et un observateur qui note ce qui marche vraiment."
+  setup: "A sert, B remet, C observe avec une feuille."
+  steps:
+    - "A sert 10 services variés."
+    - "B remet comme en match."
+    - "C note pour chaque service : l'effet, la longueur, et si la remise était facile à attaquer."
+    - "Après 10 services, C fait un bilan rapide, puis on tourne."
+  tips:
+    - "L'observateur se place derrière le serveur pour bien voir le contact."
+  success: "Chaque joueur repère son service le plus efficace."
+  services: [pendulaire-lateral-coupe, pioche-lateral-coupe, revers-coupe-court, faux-effet-pendulaire]
+
+- id: montee-descente-trois
+  title: "Montée-descente à trois"
+  players: [3]
+  level: bases
+  themes: [tactique]
+  duration: 20
+  material: []
+  type: libre
+  summary: "Des mini-matchs en 5 points : le gagnant joue contre le joueur suivant."
+  setup: "Deux joueurs jouent, le troisième attend."
+  steps:
+    - "Jouez un mini-match en 5 points."
+    - "Le perdant sort, le joueur qui attendait entre."
+    - "Chaque victoire rapporte 1 point au classement. Le premier à 5 victoires gagne."
+  tips:
+    - "En 5 points, chaque service compte : sers ce que tu maîtrises."
+  success: "Gagner au moins un mini-match sur deux."

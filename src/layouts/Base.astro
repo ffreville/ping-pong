@@ -12,7 +12,7 @@ const path = Astro.url.pathname;
 const nav = [
   { href: url('services/'), label: 'Services', ready: true },
   { href: '#', label: 'Retours de service', ready: false },
-  { href: '#', label: 'Exercices', ready: false },
+  { href: url('exercices/'), label: 'Exercices', ready: true },
   { href: '#', label: 'Matériel', ready: false },
 ];
 ---

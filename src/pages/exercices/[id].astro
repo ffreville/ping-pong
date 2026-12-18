@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { LEVELS, MATERIAL, THEMES, TYPES } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const exercices = await getCollection('exercices');
+  return exercices.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const services = (await getCollection('services')).filter((s) => d.services.includes(s.id));
+const all = await getCollection('exercices');
+// exercices proches : même thème principal, nombre de joueurs compatible
+const related = all
+  .filter((e) => e.id !== entry.id && e.data.themes.some((t) => d.themes.includes(t)) && e.data.players.some((p) => d.players.includes(p)))
+  .map((e) => ({ e, score: e.data.themes.filter((t) => d.themes.includes(t)).length }))
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 4)
+  .map((x) => x.e);
+const playersLabel = d.players.map((p) => (p === 1 ? 'seul' : `à ${p}`)).join(', ');
+---
+
+<Base title={d.title} description={d.summary}>
+  <p class="crumbs"><a href={url('exercices/')}>← Tous les exercices</a></p>
+
+  <header class="head">
+    <h1>{d.title}</h1>
+    <div class="chips">
+      <span class="chip">👥 {playersLabel}</span>
+      <span class="chip">⏱ {d.duration} min</span>
+      <span class={`chip level-${d.level}`}>{LEVELS[d.level].label}</span>
+      <span class="chip" title={TYPES[d.type].hint}>{TYPES[d.type].label}</span>
+      {d.material.map((m) => <span class="chip">{MATERIAL[m]}</span>)}
+    </div>
+    <p class="summary">{d.summary}</p>
+    <p class="themes">
+      {d.themes.map((t) => (
+        <a href={url(`exercices/?theme=${t}`)}>{THEMES[t]}</a>
+      ))}
+    </p>
+  </header>
+
+  <section class="block">
+    <h2>Mise en place</h2>
+    <p>{d.setup}</p>
+  </section>
+
+  <section class="block">
+    <h2>Déroulé</h2>
+    <ol class="steps">
+      {d.steps.map((s) => <li>{s}</li>)}
+    </ol>
+  </section>
+
+  {
+    d.three && (
+      <section class="block three">
+        <h2>Si vous êtes trois</h2>
+        <p>{d.three}</p>
+      </section>
+    )
+  }
+
+  {
+    d.tips.length > 0 && (
+      <section class="block">
+        <h2>Points clés</h2>
+        <ul>
+          {d.tips.map((t) => <li>{t}</li>)}
+        </ul>
+      </section>
+    )
+  }
+
+  <section class="block success">
+    <h2>Objectif de réussite</h2>
+    <p>{d.success}</p>
+  </section>
+
+  {
+    d.variants.length > 0 && (
+      <section class="block">
+        <h2>Variantes</h2>
+        <ul>
+          {d.variants.map((v) => <li>{v}</li>)}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    services.length > 0 && (
+      <section class="block">
+        <h2>Services à travailler avec cet exercice</h2>
+        <ul class="links">
+          {services.map((s) => (
+            <li>
+              <a href={url(`services/${s.id}/`)}>{s.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    related.length > 0 && (
+      <section class="block">
+        <h2>Exercices proches</h2>
+        <ul class="links">
+          {related.map((e) => (
+            <li>
+              <a href={url(`exercices/${e.id}/`)}>{e.data.title}</a>
+              <span class="muted"> · {e.data.duration} min</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .crumbs {
+    margin: 0 0 0.5rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .head h1 {
+    margin: 0 0 0.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .summary {
+    font-size: 1.1rem;
+    max-width: 65ch;
+    margin-bottom: 0.4rem;
+  }
+  .themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+    margin-top: 0;
+  }
+  .block {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.4rem 1.2rem 0.6rem;
+    margin: 1rem 0;
+    max-width: 75ch;
+  }
+  .block h2 {
+    font-size: 1.05rem;
+    margin: 0.6rem 0 0.4rem;
+  }
+  .steps li {
+    margin-bottom: 0.35rem;
+  }
+  .three {
+    border-color: #bfdbfe;
+    background: #eff6ff;
+  }
+  .success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+  }
+  .links {
+    padding-left: 1.2rem;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>

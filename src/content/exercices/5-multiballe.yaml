@@ -1,0 +1,116 @@
+# Multiballe : un joueur distribue avec un panier de balles.
+
+- id: multiballe-topspin-cd
+  title: "Multiballe : topspin coup droit"
+  players: [2, 3]
+  level: bases
+  themes: [topspin]
+  duration: 12
+  material: [panier]
+  type: regulier
+  summary: "Beaucoup de répétitions en peu de temps : le meilleur moyen d'installer un geste."
+  setup: "B distribue depuis le côté de la table avec un panier de balles, balles légèrement liftées vers le coup droit de A."
+  steps:
+    - "B envoie une balle toutes les 1,5 seconde environ."
+    - "A fait des topspins coup droit en diagonale."
+    - "Séries de 20 balles, 3 séries, puis inversez."
+  tips:
+    - "Le distributeur fait rebondir la balle de son côté avant de l'envoyer, comme un vrai coup."
+    - "Attaquant : reviens en position prête après chaque balle, même si la suivante arrive vite."
+  success: "15 topspins sur 20 sur la table."
+  three: "Le troisième joueur ramasse les balles et prend la place de l'attaquant après chaque série. Rotation : attaquant → ramasseur → distributeur."
+
+- id: multiballe-deplacement
+  title: "Multiballe : déplacements aléatoires"
+  players: [2, 3]
+  level: intermediaire
+  themes: [jeu-de-jambes, topspin]
+  duration: 12
+  material: [panier]
+  type: semi-libre
+  summary: "Le distributeur envoie au hasard sur toute la table : tu enchaînes coup droit, revers et pivot."
+  setup: "B distribue avec un panier de balles, balles liftées, au hasard."
+  steps:
+    - "B envoie 10 balles dans des zones aléatoires."
+    - "A joue en topspin ou en contre selon la balle."
+    - "Pause de 30 secondes, puis nouvelle série. 4 séries."
+  tips:
+    - "Distributeur : laisse le temps de se replacer au début, puis accélère."
+  success: "Moins de 3 fautes par série."
+  three: "Rotation après chaque série : attaquant, ramasseur, distributeur."
+
+- id: multiballe-ouverture
+  title: "Multiballe : ouverture sur balle coupée"
+  players: [2, 3]
+  level: bases
+  themes: [topspin, poussette]
+  duration: 12
+  material: [panier]
+  type: regulier
+  summary: "Le distributeur envoie des balles coupées : tu les ouvres en topspin, encore et encore."
+  setup: "B distribue des balles coupées longues, comme des poussettes."
+  steps:
+    - "10 ouvertures en coup droit."
+    - "10 ouvertures en revers."
+    - "10 balles alternées coup droit / revers."
+  tips:
+    - "Pour envoyer une balle coupée, le distributeur frappe sous la balle, comme une poussette."
+  success: "7 ouvertures sur 10 sur la table, dans chaque série."
+  three: "Rotation après chaque série : attaquant, ramasseur, distributeur."
+
+- id: multiballe-deux-balles
+  title: "Multiballe : poussette puis topspin"
+  players: [2, 3]
+  level: intermediaire
+  themes: [poussette, topspin, troisieme-balle]
+  duration: 12
+  material: [panier]
+  type: regulier
+  summary: "Une balle courte à remettre, puis une balle longue à attaquer : l'enchaînement d'un vrai point."
+  setup: "B distribue deux balles de suite : une courte coupée, puis une longue coupée."
+  steps:
+    - "Balle 1 : courte, A remet court."
+    - "Balle 2 : longue, A recule d'un petit pas et ouvre en topspin."
+    - "10 enchaînements, puis inversez."
+  tips:
+    - "Après la remise courte, ressors tout de suite de sous la table."
+  success: "8 enchaînements sur 10 réussis."
+  three: "Rotation : attaquant, ramasseur, distributeur."
+
+- id: multiballe-flip
+  title: "Multiballe : flip"
+  players: [2, 3]
+  level: avance
+  themes: [flip]
+  duration: 10
+  material: [panier]
+  type: regulier
+  summary: "Des balles courtes en série pour apprendre le flip revers et coup droit."
+  setup: "B distribue des balles courtes peu coupées, sur le revers puis sur le coup droit."
+  steps:
+    - "15 flips revers."
+    - "15 flips coup droit."
+    - "15 balles au hasard sur les deux côtés."
+  tips:
+    - "Après chaque flip, reviens en position prête : en match, la balle revient vite."
+  success: "10 flips sur 15 sur la table."
+  three: "Rotation : flippeur, ramasseur, distributeur."
+
+- id: multiballe-attaque-finale
+  title: "Multiballe : finir le point"
+  players: [2, 3]
+  level: intermediaire
+  themes: [topspin, tactique]
+  duration: 10
+  material: [panier]
+  type: regulier
+  summary: "Une balle haute à smasher après deux topspins : savoir conclure."
+  setup: "B distribue trois balles : deux balles liftées, puis une balle haute."
+  steps:
+    - "Topspin sur les deux premières balles."
+    - "Frappe forte (smash) sur la balle haute."
+    - "10 enchaînements, puis inversez."
+  tips:
+    - "Sur la balle haute, frappe au sommet du rebond, raquette légèrement fermée."
+  success: "8 smashs sur 10 sur la table."
+  three: "Rotation : attaquant, ramasseur, distributeur."

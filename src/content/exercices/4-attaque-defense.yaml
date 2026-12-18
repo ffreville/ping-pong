@@ -1,0 +1,170 @@
+# Poussette, topspin, bloc et flip.
+
+- id: poussette-diagonale
+  title: "Poussettes en diagonale"
+  players: [2, 3]
+  level: bases
+  themes: [poussette, regularite]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Poussettes revers contre revers : basses, coupées et régulières."
+  setup: "Les deux joueurs dans le coin revers, une balle."
+  steps:
+    - "Échangez des poussettes revers en diagonale."
+    - "Les balles doivent rester basses au-dessus du filet."
+    - "Après 3 minutes, passez en coup droit."
+  tips:
+    - "La raquette avance vers la balle et sous la balle : ne tape pas vers le bas."
+    - "Touche la balle tôt, en montée."
+  success: "30 poussettes sans faute, toutes à moins de 20 cm au-dessus du filet."
+  variants:
+    - "Ajoutez du coupé petit à petit : qui tient le plus longtemps ?"
+  three: "Le troisième joueur remplace un joueur toutes les 2 minutes."
+
+- id: poussette-court-long
+  title: "Poussettes : court, court… long !"
+  players: [2, 3]
+  level: intermediaire
+  themes: [poussette, tactique]
+  duration: 12
+  material: []
+  type: semi-libre
+  summary: "On pousse court jusqu'à ce que l'un des deux pousse long : l'autre doit alors attaquer."
+  setup: "Échange de poussettes courtes sur toute la table."
+  steps:
+    - "Les deux joueurs poussent court."
+    - "Quand l'un d'eux pousse long, l'autre attaque en topspin."
+    - "Le point continue librement."
+  tips:
+    - "Sur chaque poussette, prépare-toi aux deux options : rester court ou attaquer."
+  success: "Celui qui reçoit la balle longue attaque à chaque fois."
+  three: "Le troisième joueur remplace celui qui perd le point."
+
+- id: ouverture-sur-coupe
+  title: "Ouvrir sur une poussette"
+  players: [2, 3]
+  level: bases
+  themes: [topspin, poussette]
+  duration: 12
+  material: []
+  type: regulier
+  summary: "Le coup qui fait gagner le plus de points en club : le premier topspin sur une balle coupée."
+  setup: "B pousse long sur le coup droit de A. A ouvre en topspin. B bloque, puis on recommence."
+  steps:
+    - "B lance l'échange par une poussette."
+    - "A pousse sur le revers de B."
+    - "B pousse long dans le coup droit de A."
+    - "A ouvre en topspin coup droit."
+    - "10 ouvertures, puis inversez."
+  tips:
+    - "Plie les jambes et laisse la balle descendre : tu frappes sous le sommet."
+    - "La raquette monte plus qu'elle n'avance."
+  success: "7 ouvertures sur 10 sur la table."
+  variants:
+    - "Ouverture en revers."
+    - "B pousse au hasard dans les deux coins."
+  three: "Le troisième joueur fait les poussettes en multiballe à la place de B, pour enchaîner plus vite."
+
+- id: topspin-sur-bloc
+  title: "Topspin sur bloc"
+  players: [2, 3]
+  level: bases
+  themes: [topspin, bloc, regularite]
+  duration: 12
+  material: []
+  type: regulier
+  summary: "Un joueur fait des topspins, l'autre les bloque : la régularité de l'attaque."
+  setup: "A fait des topspins coup droit en diagonale. B bloque en revers."
+  steps:
+    - "B lance la balle et A commence ses topspins."
+    - "B bloque en gardant la balle sur le coup droit de A."
+    - "3 minutes, puis inversez les rôles."
+  tips:
+    - "Attaquant : garde le même rythme, ne cherche pas à accélérer à chaque balle."
+    - "Bloqueur : raquette fermée, bras souple, tu absorbes la vitesse."
+  success: "20 topspins de suite."
+  variants:
+    - "Topspin revers sur bloc."
+    - "A fait 2 topspins doux puis 1 fort."
+  three: "Le troisième joueur remplace l'attaquant toutes les 2 minutes, ou fait l'exercice « Le bloqueur contre deux »."
+
+- id: topspin-topspin
+  title: "Topspin contre topspin"
+  players: [2, 3]
+  level: avance
+  themes: [topspin, regularite]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Les deux joueurs reculent à mi-distance et échangent des topspins."
+  setup: "Les deux joueurs à 1,50 m de la table, en diagonale coup droit."
+  steps:
+    - "Commencez par des coups droits réguliers, puis passez en topspin."
+    - "Gardez une trajectoire haute et beaucoup de rotation."
+    - "Comptez les échanges."
+  tips:
+    - "À mi-distance, la balle doit passer haut au-dessus du filet."
+    - "Utilise les jambes et la rotation du buste, pas seulement le bras."
+  success: "10 échanges topspin contre topspin."
+  three: "Le troisième joueur remplace celui qui fait la faute."
+
+- id: bloc-place
+  title: "Bloquer et placer"
+  players: [2, 3]
+  level: intermediaire
+  themes: [bloc, placement]
+  duration: 10
+  material: []
+  type: semi-libre
+  summary: "Le bloqueur ne se contente pas de remettre : il place la balle pour déplacer l'attaquant."
+  setup: "A fait des topspins. B bloque et alterne coin revers et coin coup droit de A."
+  steps:
+    - "B bloque une balle sur le revers de A, une sur son coup droit."
+    - "A suit et continue ses topspins."
+    - "Ensuite, B place au hasard."
+    - "3 minutes, puis inversez."
+  tips:
+    - "Pour changer de direction, oriente la raquette tôt : le geste reste court."
+  success: "Le bloqueur place 8 balles sur 10 là où il l'a décidé."
+  three: "Le troisième joueur remplace l'attaquant toutes les 2 minutes."
+
+- id: contre-initiative
+  title: "Contre-initiative : bloc puis attaque"
+  players: [2, 3]
+  level: avance
+  themes: [bloc, topspin, tactique]
+  duration: 12
+  material: []
+  type: semi-libre
+  summary: "Après deux blocs, le défenseur reprend l'initiative et attaque à son tour."
+  setup: "A attaque en topspin. B bloque deux fois, puis contre-attaque la 3ᵉ balle."
+  steps:
+    - "A fait des topspins, B bloque deux fois."
+    - "Sur la 3ᵉ balle, B attaque en topspin ou en frappe."
+    - "Le point continue librement."
+    - "Inversez après 10 points."
+  tips:
+    - "Pour reprendre l'initiative, choisis une balle un peu plus haute ou plus lente."
+  success: "B gagne au moins 4 points sur 10."
+  three: "Le troisième joueur remplace celui qui perd le point."
+
+- id: flip-poussette
+  title: "Flip ou poussette ?"
+  players: [2, 3]
+  level: avance
+  themes: [flip, poussette, remise]
+  duration: 12
+  material: [panier]
+  type: semi-libre
+  summary: "Sur une balle courte, choisis entre flip et poussette selon l'effet et la hauteur."
+  setup: "B envoie des balles courtes avec un panier : parfois coupées, parfois sans effet. A choisit sa réponse."
+  steps:
+    - "B envoie une balle courte au hasard."
+    - "Sur une balle sans effet ou un peu haute : A flippe."
+    - "Sur une balle très coupée et basse : A pousse court ou long."
+    - "20 balles, puis inversez."
+  tips:
+    - "Décide le plus tard possible, après avoir vu la hauteur du rebond."
+  success: "A fait le bon choix 15 fois sur 20."
+  three: "Le troisième joueur envoie les balles pendant que B ramasse."

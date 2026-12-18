@@ -1,0 +1,359 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { DURATIONS, LEVELS, MATERIAL, PLAYERS, THEMES, TYPES } from '../../lib/labels';
+import { url } from '../../lib/url';
+
+const levelOrder = Object.keys(LEVELS);
+const exercices = (await getCollection('exercices')).sort(
+  (a, b) => levelOrder.indexOf(a.data.level) - levelOrder.indexOf(b.data.level) || a.data.title.localeCompare(b.data.title, 'fr'),
+);
+
+const durationKey = (d: number) => (Object.entries(DURATIONS).find(([, v]) => v.test(d)) ?? ['moyen'])[0];
+
+/** Groupes de filtres : clé d'URL, libellé, options [valeur, libellé]. */
+const groups = [
+  { key: 'joueurs', label: 'Joueurs', single: true, options: Object.entries(PLAYERS) },
+  { key: 'theme', label: 'Thème', options: Object.entries(THEMES) },
+  { key: 'niveau', label: 'Niveau', options: Object.entries(LEVELS).map(([k, v]) => [k, v.label]) },
+  { key: 'duree', label: 'Durée', options: Object.entries(DURATIONS).map(([k, v]) => [k, v.label]) },
+  { key: 'materiel', label: 'Matériel', options: [['aucun', 'Sans matériel'], ...Object.entries(MATERIAL)] },
+  { key: 'type', label: 'Type', options: Object.entries(TYPES).map(([k, v]) => [k, v.label]) },
+] as { key: string; label: string; single?: boolean; options: [string, string][] }[];
+---
+
+<Base title="Exercices" description="Des exercices de tennis de table seul, à deux ou à trois, avec filtres par thème, niveau et matériel.">
+  <h1>Exercices</h1>
+  <p class="lead">
+    {exercices.length} exercices pour s'entraîner seul, à deux ou à trois. Choisis combien vous êtes et ce que tu veux travailler : la liste se met à jour tout de suite.
+  </p>
+
+  <form class="filters" data-filters role="search" onsubmit="return false">
+    <label class="search">
+      <span class="sr-only">Rechercher un exercice</span>
+      <input type="search" name="q" placeholder="Rechercher : poussette, Falkenberg, flip…" autocomplete="off" />
+    </label>
+    {
+      groups.slice(0, 1).map((g) => (
+        <fieldset data-group={g.key} data-single={g.single ? 'true' : undefined}>
+          <legend>{g.label}</legend>
+          <div class="options">
+            {g.options.map(([value, label]) => (
+              <button type="button" data-value={value} aria-pressed="false">
+                {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+    <details class="more-filters" data-more open>
+      <summary>Plus de filtres <span data-more-count></span></summary>
+      <div class="more-body">
+    {
+      groups.slice(1).map((g) => (
+        <fieldset data-group={g.key} data-single={g.single ? 'true' : undefined}>
+          <legend>{g.label}</legend>
+          <div class="options">
+            {g.options.map(([value, label]) => (
+              <button type="button" data-value={value} aria-pressed="false">
+                {label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))
+    }
+      </div>
+    </details>
+    <div class="filter-bar">
+      <p class="count" aria-live="polite"><strong data-count>{exercices.length}</strong> exercices</p>
+      <button type="button" class="reset" data-reset>Tout effacer</button>
+    </div>
+  </form>
+
+  <ul class="cards" data-list>
+    {
+      exercices.map((e) => {
+        const d = e.data;
+        const text = [d.title, d.summary, ...d.themes.map((t) => THEMES[t])].join(' ').toLowerCase();
+        return (
+          <li
+            class="card-item"
+            data-joueurs={d.players.join(' ')}
+            data-theme={d.themes.join(' ')}
+            data-niveau={d.level}
+            data-duree={durationKey(d.duration)}
+            data-materiel={d.material.length ? d.material.join(' ') : 'aucun'}
+            data-type={d.type}
+            data-text={text}
+          >
+            <a class="card" href={url(`exercices/${e.id}/`)}>
+              <h2>{d.title}</h2>
+              <p>{d.summary}</p>
+              <div class="meta">
+                <span class="chip players" title="Nombre de joueurs">
+                  👥 {d.players.map((p) => (p === 1 ? 'seul' : `${p}`)).join(' · ')}
+                </span>
+                <span class="chip">⏱ {d.duration} min</span>
+                <span class={`chip level-${d.level}`}>{LEVELS[d.level].label}</span>
+                {d.material.map((m) => (
+                  <span class="chip">{MATERIAL[m]}</span>
+                ))}
+              </div>
+              <div class="themes">
+                {d.themes.map((t) => (
+                  <span>{THEMES[t]}</span>
+                ))}
+              </div>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <p class="empty" data-empty hidden>Aucun exercice ne correspond. Enlève un filtre pour en voir plus.</p>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-list] > li')];
+  const count = document.querySelector('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  if (form) {
+    const groups = [...form.querySelectorAll<HTMLFieldSetElement>('fieldset[data-group]')];
+    const search = form.querySelector<HTMLInputElement>('input[name="q"]')!;
+
+    const selected = (g: HTMLFieldSetElement) =>
+      [...g.querySelectorAll<HTMLButtonElement>('button[aria-pressed="true"]')].map((b) => b.dataset.value!);
+
+    const normalize = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    function apply(updateUrl = true) {
+      const q = normalize(search.value.trim());
+      const active = groups.map((g) => ({ key: g.dataset.group!, values: selected(g) })).filter((g) => g.values.length);
+      let shown = 0;
+      for (const li of items) {
+        const okGroups = active.every((g) => {
+          const have = (li.dataset[g.key] ?? '').split(' ');
+          return g.values.some((v) => have.includes(v));
+        });
+        const okText = !q || q.split(/\s+/).every((w) => normalize(li.dataset.text ?? '').includes(w));
+        const ok = okGroups && okText;
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      if (count) count.textContent = String(shown);
+      if (empty) empty.hidden = shown > 0;
+      if (updateUrl) {
+        const params = new URLSearchParams();
+        if (search.value.trim()) params.set('q', search.value.trim());
+        for (const g of active) params.set(g.key, g.values.join(','));
+        const qs = params.toString();
+        history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+      }
+    }
+
+    for (const g of groups) {
+      g.addEventListener('click', (ev) => {
+        const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-value]');
+        if (!btn) return;
+        const on = btn.getAttribute('aria-pressed') !== 'true';
+        if (g.dataset.single) g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', String(on));
+        apply();
+      });
+    }
+    search.addEventListener('input', () => apply());
+    form.querySelector('[data-reset]')?.addEventListener('click', () => {
+      search.value = '';
+      form.querySelectorAll('button[data-value]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      apply();
+    });
+
+    // restaure les filtres depuis l'URL (lien partagé)
+    const params = new URLSearchParams(location.search);
+    search.value = params.get('q') ?? '';
+    for (const g of groups) {
+      const values = (params.get(g.dataset.group!) ?? '').split(',').filter(Boolean);
+      g.querySelectorAll<HTMLButtonElement>('button[data-value]').forEach((b) =>
+        b.setAttribute('aria-pressed', String(values.includes(b.dataset.value!))),
+      );
+    }
+    apply(false);
+
+    // sur petit écran, les filtres secondaires sont repliés (sauf s'ils sont utilisés)
+    const more = form.querySelector<HTMLDetailsElement>('[data-more]');
+    const moreCount = form.querySelector('[data-more-count]');
+    const updateMore = () => {
+      const n = more ? more.querySelectorAll('button[aria-pressed="true"]').length : 0;
+      if (moreCount) moreCount.textContent = n ? `(${n})` : '';
+      return n;
+    };
+    form.addEventListener('click', updateMore);
+    form.querySelector('[data-reset]')?.addEventListener('click', updateMore);
+    const small = matchMedia('(max-width: 600px)');
+    if (more && small.matches && updateMore() === 0) more.open = false;
+    // sur grand écran, le résumé est masqué : les filtres restent toujours ouverts
+    small.addEventListener('change', () => {
+      if (more && !small.matches) more.open = true;
+    });
+    updateMore();
+  }
+</script>
+
+<style>
+  h1 {
+    margin-bottom: 0.25rem;
+  }
+  .lead {
+    color: var(--muted);
+    max-width: 65ch;
+  }
+  .filters {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem 0.6rem;
+    margin: 1.25rem 0 1.5rem;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .search input {
+    width: 100%;
+    font: inherit;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+  }
+  .search input:focus {
+    border-color: var(--accent);
+    outline: none;
+  }
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: start;
+    gap: 0.5rem;
+  }
+  legend {
+    float: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding-top: 0.3rem;
+  }
+  .options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .options button {
+    font-size: 0.88rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .more-filters summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--accent-strong);
+    padding: 0.2rem 0;
+  }
+  .more-body {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+  @media (min-width: 601px) {
+    .more-filters summary {
+      display: none;
+    }
+  }
+  .filter-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-top: 0.5rem;
+  }
+  .count {
+    margin: 0;
+    color: var(--muted);
+  }
+  .count strong {
+    color: var(--text);
+  }
+  .reset {
+    font-size: 0.85rem;
+  }
+  .cards {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 1rem;
+  }
+  .card-item[hidden] {
+    display: none;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card:hover {
+    border-color: var(--accent);
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+    flex: 1;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  .themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--accent-strong);
+  }
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 2rem 0;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  @media (max-width: 600px) {
+    fieldset {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+</style>

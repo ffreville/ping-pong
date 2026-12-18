@@ -14,6 +14,7 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
 const anim = { ...d.animation, side: d.side };
+const exercices = (await getCollection('exercices')).filter((e) => e.data.services.includes(entry.id));
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -46,6 +47,24 @@ const anim = { ...d.animation, side: d.side };
   </article>
 
   {
+    exercices.length > 0 && (
+      <section class="more">
+        <h2>Pour aller plus loin : exercices avec ce service</h2>
+        <ul>
+          {exercices.map((e) => (
+            <li>
+              <a href={url(`exercices/${e.id}/`)}>{e.data.title}</a>
+              <span class="muted">
+                {' '}· {e.data.players.map((p) => (p === 1 ? 'seul' : `à ${p}`)).join(', ')} · {e.data.duration} min
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
     d.video && (
       <p class="video">
         🎥 Vidéo de référence : <a href={d.video.url} target="_blank" rel="noopener">{d.video.label}</a>
@@ -55,6 +74,21 @@ const anim = { ...d.animation, side: d.side };
 </Base>
 
 <style>
+  .more {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.4rem 1.2rem 0.6rem;
+    margin: 1.5rem 0;
+    max-width: 75ch;
+  }
+  .more h2 {
+    font-size: 1.05rem;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
   .crumbs {
     margin: 0 0 0.5rem;
   }

@@ -1,0 +1,277 @@
+# Exercices à faire seul (table, panier de balles, robot ou sans table).
+
+- id: service-cibles
+  title: "Services sur cibles"
+  players: [1, 2]
+  level: bases
+  themes: [service, placement]
+  duration: 15
+  material: [panier, cibles]
+  type: regulier
+  summary: "Sers sur des cibles posées sur la table adverse pour gagner en précision."
+  setup: "Pose 3 cibles (feuilles A5, gobelets ou plots) sur la table adverse : coin revers, milieu et coin coup droit, à environ 40 cm du filet pour les services courts. Prends un panier de balles."
+  steps:
+    - "Sers 10 balles sur la cible coin revers avec ton service principal."
+    - "Sers 10 balles sur la cible du milieu, puis 10 sur le coin coup droit."
+    - "Ensuite, change de cible à chaque service, dans un ordre que tu choisis à l'avance."
+    - "Compte les cibles touchées par série de 10."
+  tips:
+    - "Garde le même lancer et la même position pour toutes les cibles : c'est l'orientation de la raquette qui change, pas ta posture."
+    - "Vise avec le premier rebond de ton côté : plus il est près du filet, plus le service est court."
+  success: "Au moins 5 cibles touchées sur 10, puis 7 sur 10."
+  variants:
+    - "Ajoute des cibles le long de la ligne de fond pour travailler les services longs."
+    - "À deux : le partenaire annonce la cible juste avant ton lancer."
+  services: [revers-coupe-court, pendulaire-lateral-coupe, coup-droit-coupe-court]
+
+- id: service-deux-rebonds
+  title: "Le service qui rebondit deux fois"
+  players: [1]
+  level: bases
+  themes: [service]
+  duration: 10
+  material: [panier]
+  type: regulier
+  summary: "Un service court doit rebondir au moins deux fois sur la table adverse. Entraîne-toi seul jusqu'à ce que ce soit automatique."
+  setup: "Une table, un panier de balles. Rien de l'autre côté."
+  steps:
+    - "Sers coupé court, sans adversaire."
+    - "Regarde la balle : elle doit rebondir au moins deux fois de l'autre côté avant de sortir de la table."
+    - "Compte tes réussites sur 20 services."
+    - "Recommence avec un autre service court (pendulaire, revers, pioche)."
+  tips:
+    - "Premier rebond à mi-chemin entre ta ligne de fond et le filet."
+    - "Frappe la balle bas, à hauteur du filet ou en dessous."
+  success: "15 services sur 20 qui rebondissent deux fois."
+  variants:
+    - "Trois rebonds : encore plus court et plus coupé."
+    - "Pose une raquette à plat près de la ligne de fond adverse : la balle ne doit jamais l'atteindre."
+  services: [revers-coupe-court, coup-droit-coupe-court, pendulaire-lateral-coupe]
+
+- id: service-meme-geste
+  title: "Même geste, effets différents"
+  players: [1, 2]
+  level: intermediaire
+  themes: [service]
+  duration: 15
+  material: [panier]
+  type: semi-libre
+  summary: "Apprends à donner des effets différents avec un geste qui paraît identique."
+  setup: "Un panier de balles. Si possible, des balles avec un trait de feutre pour voir la rotation."
+  steps:
+    - "Choisis ton service préféré (par exemple le pendulaire)."
+    - "Sers 5 balles très coupées : contact sous la balle."
+    - "Sers 5 balles sans effet : contact près du manche, face plus verticale."
+    - "Sers 5 balles latéral-liftées : contact sur le côté, raquette qui remonte à la fin."
+    - "Mélange ensuite les trois au hasard, en gardant exactement le même geste avant et après le contact."
+  tips:
+    - "Ce qui doit changer, c'est seulement le point de contact sur la raquette et la direction du poignet au dernier moment."
+    - "Filme-toi avec ton téléphone : de loin, les trois services doivent se ressembler."
+  success: "Un partenaire (ou la vidéo) ne peut pas deviner l'effet avant que la balle ne rebondisse."
+  variants:
+    - "À deux : le partenaire annonce l'effet qu'il pense avoir vu, sans toucher la balle."
+  services: [pendulaire-lateral-coupe, faux-effet-pendulaire]
+
+- id: service-long-coins
+  title: "Services longs dans les coins"
+  players: [1]
+  level: bases
+  themes: [service, placement]
+  duration: 10
+  material: [panier, cibles]
+  type: regulier
+  summary: "Le service long rapide surprend seulement s'il arrive tout près de la ligne de fond adverse."
+  setup: "Pose une cible dans chaque coin adverse, à moins de 20 cm de la ligne de fond."
+  steps:
+    - "Sers 10 balles longues et rapides dans le coin revers adverse."
+    - "Sers 10 balles dans le coin coup droit adverse."
+    - "Alterne les deux coins à chaque balle."
+  tips:
+    - "Premier rebond près de ta propre ligne de fond : c'est lui qui rend le service long."
+    - "Raquette qui accélère vers l'avant, contact sur l'arrière de la balle."
+  success: "7 balles sur 10 dans les 20 derniers centimètres de la table."
+  services: [long-rapide-coup-droit]
+
+- id: jeu-a-vide
+  title: "Jeu à vide devant un miroir"
+  players: [1]
+  level: bases
+  themes: [topspin, jeu-de-jambes, echauffement]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Répète le geste sans balle pour corriger ta technique et ton placement. À faire à la maison."
+  setup: "Un miroir ou un téléphone qui filme, ta raquette, 2 m² de place."
+  steps:
+    - "Mets-toi en position prête : pieds écartés un peu plus que les épaules, genoux fléchis, poids sur l'avant des pieds."
+    - "Fais 20 topspins coup droit à vide : rotation du buste, transfert du poids de la jambe droite vers la gauche, raquette qui finit devant le front."
+    - "Fais 20 topspins revers à vide."
+    - "Termine par 20 alternances coup droit / revers avec un petit pas de replacement entre chaque."
+  tips:
+    - "Reviens toujours en position prête après chaque geste."
+    - "Regarde-toi de profil : la raquette doit monter vers l'avant, pas seulement vers le haut."
+  success: "Sur la vidéo, chaque geste se termine au même endroit et tu reviens à la même position."
+  variants:
+    - "Ajoute un élastique léger au poignet pour plus de résistance."
+
+- id: pas-chasses-vide
+  title: "Pas chassés à vide"
+  players: [1]
+  level: bases
+  themes: [jeu-de-jambes, physique]
+  duration: 8
+  material: []
+  type: regulier
+  summary: "Le déplacement latéral de base, sans table : petits pas chassés, sans croiser les jambes."
+  setup: "Deux repères au sol (chaussures, plots) à 1,50 m l'un de l'autre."
+  steps:
+    - "Depuis la position prête, fais un pas chassé jusqu'au repère de droite et joue un coup droit à vide."
+    - "Reviens au repère de gauche en pas chassés et joue un revers à vide."
+    - "Enchaîne pendant 30 secondes, puis 30 secondes de repos. Répète 6 fois."
+  tips:
+    - "Les pieds ne se croisent jamais et ne se touchent jamais."
+    - "La tête reste à la même hauteur : pas de sautillement vers le haut."
+  success: "6 séries complètes en gardant les genoux fléchis jusqu'au bout."
+  variants:
+    - "Écarte les repères à 2 m pour simuler le coin coup droit et le pivot."
+
+- id: falkenberg-vide
+  title: "Falkenberg à vide"
+  players: [1]
+  level: intermediaire
+  themes: [jeu-de-jambes]
+  duration: 8
+  material: []
+  type: regulier
+  summary: "Le déplacement du célèbre exercice Falkenberg, sans balle : revers, pivot coup droit, coup droit plein coin."
+  setup: "Trois repères au sol : coin revers, pivot (un peu derrière et à gauche du coin revers), coin coup droit."
+  steps:
+    - "Revers à vide depuis le coin revers."
+    - "Pivot : pas vers la gauche pour jouer un coup droit depuis le coin revers."
+    - "Grand déplacement vers le coin coup droit et coup droit."
+    - "Reviens au coin revers et recommence. 6 séries de 30 secondes."
+  tips:
+    - "Pour le pivot, recule le pied droit derrière, pour dégager la place du coup droit."
+  success: "Le rythme reste régulier pendant les 30 secondes, sans perdre l'équilibre."
+
+- id: table-relevee
+  title: "Contre la table relevée"
+  players: [1]
+  level: bases
+  themes: [regularite, echauffement]
+  duration: 15
+  material: []
+  type: regulier
+  summary: "Une moitié de table repliée à la verticale sert de mur : tu peux faire des échanges seul."
+  setup: "Replie une moitié de table en position « entraînement solo » (la plupart des tables le permettent). Une boîte de balles."
+  steps:
+    - "Fais des coups droits réguliers : la balle rebondit de ton côté, touche la moitié relevée et revient."
+    - "Compte combien d'échanges tu tiens sans faute."
+    - "Fais la même chose en revers, puis en alternant coup droit et revers."
+  tips:
+    - "Joue doucement : la balle revient vite contre la table relevée."
+    - "Reste à 50 cm de la table et frappe la balle au sommet du rebond."
+  success: "30 échanges de suite en coup droit, puis en revers."
+  variants:
+    - "Alterne une balle courte et une balle plus longue en changeant ta distance."
+
+- id: robot-topspin-coupe
+  title: "Robot : topspin sur balle coupée"
+  players: [1]
+  level: intermediaire
+  themes: [topspin]
+  duration: 15
+  material: [robot]
+  type: regulier
+  summary: "Le robot envoie des balles coupées : tu les relèves en topspin, le geste clé pour attaquer une poussette."
+  setup: "Robot réglé sur balles coupées, mi-longues, une balle toutes les 2 secondes environ, vers ton coup droit."
+  steps:
+    - "Série de 20 topspins coup droit sur balle coupée, en diagonale."
+    - "Série de 20 en ligne."
+    - "Règle le robot vers ton revers et fais 20 topspins revers."
+  tips:
+    - "Sur une balle coupée, la raquette part plus bas et monte plus vers le haut que sur une balle liftée."
+    - "Attends que la balle redescende un peu : tu as plus de temps qu'on ne le croit."
+  success: "15 balles sur 20 qui passent sans toucher le filet."
+  variants:
+    - "Augmente l'effet coupé du robot quand c'est facile."
+
+- id: robot-alternance
+  title: "Robot : coup droit / revers en alternance"
+  players: [1]
+  level: bases
+  themes: [regularite, jeu-de-jambes]
+  duration: 12
+  material: [robot]
+  type: regulier
+  summary: "Le robot alterne une balle sur le revers et une sur le coup droit : tu changes de côté à chaque balle."
+  setup: "Robot en mode oscillation sur deux points, balles légèrement liftées, cadence lente au début."
+  steps:
+    - "2 minutes de coup droit / revers en alternance, balles en diagonale."
+    - "1 minute de repos."
+    - "Recommence 3 fois en augmentant un peu la cadence."
+  tips:
+    - "Reviens au centre entre chaque balle, même d'un tout petit pas."
+    - "Change de prise d'appui tôt : dès que la balle quitte le robot."
+  success: "Moins de 3 fautes par série de 2 minutes."
+
+- id: jonglage-raquette
+  title: "Jongler avec la raquette"
+  players: [1]
+  level: bases
+  themes: [echauffement]
+  duration: 5
+  material: []
+  type: regulier
+  summary: "Un échauffement du toucher de balle à faire n'importe où avant l'entraînement."
+  setup: "Ta raquette et une balle."
+  steps:
+    - "Fais rebondir la balle sur la face coup droit, 20 fois de suite."
+    - "Même chose sur la face revers."
+    - "Alterne les deux faces à chaque rebond."
+    - "Fais des rebonds bas (5 cm) puis hauts (1 m) en gardant le contrôle."
+  success: "50 rebonds en alternant les faces sans faire tomber la balle."
+  variants:
+    - "Jongle en marchant, ou en faisant des pas chassés."
+
+- id: circuit-physique
+  title: "Circuit physique du pongiste"
+  players: [1, 2, 3]
+  level: bases
+  themes: [physique, jeu-de-jambes]
+  duration: 15
+  material: []
+  type: regulier
+  summary: "Un circuit court pour les jambes et le gainage, adapté au ping."
+  setup: "Un peu de place et un chronomètre. 30 secondes d'effort, 30 secondes de repos par atelier."
+  steps:
+    - "Pas chassés latéraux sur 2 m."
+    - "Squats en position de jeu (genoux fléchis, dos droit)."
+    - "Gainage ventral sur les avant-bras."
+    - "Montées de genoux sur place."
+    - "Gainage latéral, 15 secondes de chaque côté."
+    - "Fais 2 ou 3 tours du circuit."
+  tips:
+    - "Garde la position basse du ping pendant les pas chassés."
+  success: "Terminer 3 tours en gardant une bonne posture."
+  three: "À trois, chacun commence sur un atelier différent et on tourne au signal."
+
+- id: service-replacement
+  title: "Servir et se replacer"
+  players: [1]
+  level: bases
+  themes: [service, jeu-de-jambes, troisieme-balle]
+  duration: 10
+  material: [panier]
+  type: regulier
+  summary: "Après le service, il faut être prêt pour la 3ᵉ balle. Entraîne le replacement en même temps que le service."
+  setup: "Un panier de balles. Pose un repère au sol à l'endroit où tu dois être prêt après le service (souvent un peu à gauche du centre)."
+  steps:
+    - "Sers depuis ton coin revers."
+    - "Dès que la balle part, fais un ou deux pas pour te placer sur le repère, en position prête."
+    - "Joue un coup droit à vide comme si l'adversaire avait remis long."
+    - "20 répétitions, en changeant de service toutes les 5 balles."
+  tips:
+    - "Ne regarde pas où ton service tombe trop longtemps : replace-toi d'abord."
+  success: "Tu es en position prête avant que la balle ne rebondisse chez l'adversaire."
+  services: [pendulaire-lateral-coupe, pioche-lateral-coupe]

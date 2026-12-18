@@ -1,0 +1,100 @@
+# Jeux et matchs à thème.
+
+- id: match-troisieme-balle-double
+  title: "Match : la 3ᵉ balle compte double"
+  players: [2, 3]
+  level: bases
+  themes: [tactique, troisieme-balle]
+  duration: 20
+  material: []
+  type: libre
+  summary: "Un match où le point gagné en 3ᵉ balle par le serveur vaut 2 points."
+  setup: "Match en 11 points, règles normales."
+  steps:
+    - "Jouez normalement."
+    - "Si le serveur gagne le point directement sur sa 3ᵉ balle, il marque 2 points."
+    - "Jouez 3 sets."
+  tips:
+    - "Choisis des services qui t'apportent une 3ᵉ balle facile à attaquer."
+  success: "Marquer au moins 3 points doubles par set."
+  three: "Le troisième joueur arbitre et compte les points doubles, puis remplace le perdant."
+
+- id: match-remise-imposee
+  title: "Match : remise courte obligatoire"
+  players: [2, 3]
+  level: intermediaire
+  themes: [tactique, remise]
+  duration: 20
+  material: []
+  type: libre
+  summary: "Sur un service court, la remise doit être courte. Sinon, le point est perdu."
+  setup: "Match en 11 points."
+  steps:
+    - "Si le service est court, le relanceur doit remettre court (deux rebonds possibles)."
+    - "Une remise longue sur service court fait perdre le point."
+    - "Le reste du point est libre."
+  tips:
+    - "Remettre court est difficile : accepte quelques fautes au début."
+  success: "Moins de 3 points perdus par set à cause d'une remise trop longue."
+  three: "Le troisième joueur arbitre la longueur des remises, puis remplace le perdant."
+
+- id: fin-de-set
+  title: "Fins de set : départ à 8-8"
+  players: [2, 3]
+  level: bases
+  themes: [tactique]
+  duration: 15
+  material: []
+  type: libre
+  summary: "Joue uniquement des fins de set pour apprendre à gérer la pression."
+  setup: "Commencez chaque set à 8-8, ou à 9-9."
+  steps:
+    - "Jouez un set qui commence à 8-8."
+    - "Recommencez dès qu'un set est terminé."
+    - "Comptez les sets gagnés en 15 minutes."
+  tips:
+    - "Prends ton temps entre les points et choisis tes services à l'avance."
+    - "Sur les points importants, joue ce que tu maîtrises le mieux."
+  success: "Gagner au moins un set sur deux."
+  variants:
+    - "Partir de 7-9 : le joueur mené doit remonter."
+  three: "Le perdant de chaque mini-set laisse sa place au troisième joueur."
+
+- id: match-une-zone
+  title: "Match : interdit de jouer le coup droit adverse"
+  players: [2, 3]
+  level: intermediaire
+  themes: [tactique, placement]
+  duration: 15
+  material: []
+  type: libre
+  summary: "Un match avec une contrainte de placement : toutes les balles doivent aller sur le revers et le milieu."
+  setup: "Match en 11 points. Le joueur A ne peut jouer que sur la moitié revers de B."
+  steps:
+    - "A joue tous ses coups sur la moitié revers de B."
+    - "B joue librement."
+    - "Si A envoie une balle sur le coup droit de B, il perd le point."
+    - "Inversez au set suivant."
+  tips:
+    - "Pour gêner un joueur sur une seule zone, varie la longueur et la vitesse."
+  success: "A gagne au moins 5 points par set malgré la contrainte."
+  three: "Le troisième joueur arbitre les zones, puis remplace le perdant."
+
+- id: match-pas-de-faute-directe
+  title: "Match « zéro faute directe »"
+  players: [2, 3]
+  level: bases
+  themes: [tactique, regularite]
+  duration: 15
+  material: []
+  type: libre
+  summary: "Une faute directe (sans être sous pression) fait perdre 2 points : on apprend à jouer juste."
+  setup: "Match en 11 points."
+  steps:
+    - "Jouez normalement."
+    - "Une faute directe (service raté, balle facile ratée) coûte 2 points."
+    - "Jouez 2 sets."
+  tips:
+    - "Quand tu n'es pas sûr, choisis le coup le plus sûr, pas le plus beau."
+  success: "Moins de 2 fautes directes par set."
+  three: "Le troisième joueur décide si une faute est « directe » et remplace le perdant."

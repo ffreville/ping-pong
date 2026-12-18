@@ -1,6 +1,9 @@
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { parse } from 'yaml';
 
 const point = z.object({
   t: z.number(),
@@ -57,4 +60,63 @@ const services = defineCollection({
   }),
 });
 
-export const collections = { services };
+/**
+ * Exercices : chaque fichier YAML de src/content/exercices contient une liste d'exercices
+ * (regroupés par thème pour faciliter l'édition).
+ */
+const exercices = defineCollection({
+  loader: async () => {
+    const dir = path.join(process.cwd(), 'src/content/exercices');
+    const files = (await readdir(dir)).filter((f) => f.endsWith('.yaml')).sort();
+    const all: { id: string }[] = [];
+    for (const f of files) {
+      const list = parse(await readFile(path.join(dir, f), 'utf8')) as { id: string }[];
+      for (const e of list) {
+        if (all.some((x) => x.id === e.id)) throw new Error(`Exercice en double : ${e.id} (${f})`);
+        all.push(e);
+      }
+    }
+    return all;
+  },
+  schema: z.object({
+    title: z.string(),
+    /** Nombre de joueurs possibles. */
+    players: z.array(z.union([z.literal(1), z.literal(2), z.literal(3)])).min(1),
+    level: z.enum(['bases', 'intermediaire', 'avance']),
+    themes: z
+      .array(
+        z.enum([
+          'echauffement',
+          'regularite',
+          'jeu-de-jambes',
+          'service',
+          'remise',
+          'troisieme-balle',
+          'poussette',
+          'topspin',
+          'bloc',
+          'flip',
+          'placement',
+          'tactique',
+          'physique',
+        ]),
+      )
+      .min(1),
+    /** Durée conseillée, en minutes. */
+    duration: z.number(),
+    material: z.array(z.enum(['panier', 'robot', 'cibles'])).default([]),
+    type: z.enum(['regulier', 'semi-libre', 'libre']),
+    summary: z.string(),
+    setup: z.string(),
+    steps: z.array(z.string()).min(1),
+    /** Adaptation quand on est trois. */
+    three: z.string().optional(),
+    tips: z.array(z.string()).default([]),
+    success: z.string(),
+    variants: z.array(z.string()).default([]),
+    /** Fiches de service liées (identifiants). */
+    services: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { services, exercices };

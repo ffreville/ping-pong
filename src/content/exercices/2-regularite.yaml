@@ -1,0 +1,207 @@
+# Échanges réguliers et déplacements, à deux (adaptables à trois).
+
+- id: echauffement-complet
+  title: "Échauffement complet en 10 minutes"
+  players: [2, 3]
+  level: bases
+  themes: [echauffement, regularite]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "La routine d'échauffement à faire au début de chaque séance, toujours dans le même ordre."
+  setup: "Deux joueurs face à face, une balle."
+  steps:
+    - "2 min : coups droits en diagonale, doucement."
+    - "2 min : revers en diagonale."
+    - "2 min : poussettes revers en diagonale."
+    - "2 min : un joueur bloque, l'autre fait des topspins coup droit. Puis on inverse."
+    - "2 min : échanges libres sur toute la table."
+  tips:
+    - "Les premières minutes ne servent pas à gagner : cherche le rythme et la régularité."
+  success: "Pas de faute pendant au moins 20 échanges dans chaque partie."
+  three: "Le troisième joueur remplace l'un des deux toutes les 2 minutes."
+
+- id: diagonale-coup-droit
+  title: "Coup droit en diagonale"
+  players: [2, 3]
+  level: bases
+  themes: [regularite]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "L'exercice de base : coups droits en diagonale, le plus longtemps possible."
+  setup: "Les deux joueurs dans leur coin coup droit."
+  steps:
+    - "Échangez des coups droits en diagonale à vitesse moyenne."
+    - "Comptez les échanges à voix haute."
+    - "Après chaque faute, repartez de zéro."
+  tips:
+    - "Reviens en position prête entre chaque coup."
+    - "Frappe la balle au sommet du rebond, devant toi."
+  success: "50 échanges sans faute."
+  variants:
+    - "Même exercice en revers."
+    - "Accélérez progressivement : chaque 10 échanges, un peu plus vite."
+  three: "Le troisième joueur se met en file derrière l'un des deux et ils jouent une balle chacun, en sortant de côté après leur coup."
+
+- id: diagonale-revers
+  title: "Revers en diagonale"
+  players: [2, 3]
+  level: bases
+  themes: [regularite]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Revers contre revers en diagonale : la base du jeu moderne."
+  setup: "Les deux joueurs dans leur coin revers."
+  steps:
+    - "Échangez des revers en diagonale à vitesse moyenne."
+    - "Comptez les échanges. Après une faute, repartez de zéro."
+    - "Au bout de 5 minutes, passez au revers en ligne : chacun joue face à lui."
+  tips:
+    - "Le coude reste devant le corps, la raquette devant le ventre."
+    - "Le revers part de l'avant-bras, pas de l'épaule."
+  success: "50 échanges sans faute."
+  three: "Le troisième joueur remplace un joueur toutes les 2 minutes, ou joue en file comme pour le coup droit."
+
+- id: le-huit
+  title: "Le huit (ligne contre diagonale)"
+  players: [2, 3]
+  level: bases
+  themes: [regularite, jeu-de-jambes]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Un joueur joue tout en diagonale, l'autre tout en ligne : la balle dessine un huit et les deux se déplacent."
+  setup: "Le joueur A joue toujours en diagonale, le joueur B toujours en ligne."
+  steps:
+    - "A sert dans le coin revers de B."
+    - "B joue en ligne : A reçoit sur son coup droit et joue en diagonale."
+    - "B reçoit alors sur son coup droit et joue en ligne, vers le revers de A, et ainsi de suite."
+    - "Après 5 minutes, inversez les rôles."
+  tips:
+    - "Celui qui joue en ligne a moins de temps : il doit placer la balle avec précision."
+  success: "20 échanges sans faute dans chaque rôle."
+  three: "Le troisième joueur observe celui qui joue en ligne et compte ses fautes de placement, puis on tourne."
+
+- id: deux-points-coup-droit
+  title: "Deux points coup droit"
+  players: [2, 3]
+  level: bases
+  themes: [jeu-de-jambes, topspin]
+  duration: 10
+  material: []
+  type: regulier
+  summary: "Le partenaire envoie une balle au milieu, une dans le coin coup droit : tu joues tout en coup droit."
+  setup: "A joue tout en coup droit. B bloque ou contre en revers, et alterne milieu / coin coup droit."
+  steps:
+    - "B envoie une balle au milieu de la table : A joue coup droit."
+    - "B envoie la suivante dans le coin coup droit : A se déplace et joue coup droit."
+    - "On continue l'alternance pendant 2 minutes, puis on inverse les rôles."
+  tips:
+    - "Petits pas chassés, pas de grands pas croisés."
+    - "Le pied droit recule un peu pour laisser la place au coup droit au milieu."
+  success: "15 alternances sans faute."
+  variants:
+    - "Trois points : coin revers en coup droit (pivot), milieu, coin coup droit."
+  three: "Le troisième joueur remplace A à chaque faute : celui qui rate sort."
+
+- id: falkenberg
+  title: "Le Falkenberg"
+  players: [2, 3]
+  level: intermediaire
+  themes: [jeu-de-jambes, topspin]
+  duration: 12
+  material: []
+  type: regulier
+  summary: "Le grand classique du déplacement : revers, pivot coup droit dans le coin revers, coup droit plein coin."
+  setup: "B joue tout sur le revers de A, sauf la 3ᵉ balle qu'il envoie dans le coin coup droit de A."
+  steps:
+    - "A joue un revers depuis le coin revers."
+    - "B renvoie dans le coin revers : A pivote et joue un coup droit."
+    - "B envoie dans le coin coup droit : A se déplace et joue un coup droit."
+    - "B renvoie dans le coin revers et on recommence. 2 minutes, puis on inverse."
+  tips:
+    - "Le pivot se fait avec un pas du pied droit vers l'arrière gauche."
+    - "Après le coup droit plein coin, reviens vite vers le revers : c'est là que l'adversaire jouera."
+  success: "5 cycles complets sans faute."
+  variants:
+    - "A joue en topspin, B bloque."
+  three: "Le troisième joueur fait le Falkenberg après A : on change de joueur à chaque faute."
+
+- id: aleatoire-demi-table
+  title: "Aléatoire sur la demi-table"
+  players: [2, 3]
+  level: intermediaire
+  themes: [regularite, jeu-de-jambes]
+  duration: 10
+  material: []
+  type: semi-libre
+  summary: "Le partenaire envoie au hasard sur la moitié coup droit ou revers : tu dois réagir."
+  setup: "B joue au hasard sur la moitié de table revers de A (ou la moitié coup droit). A renvoie toujours sur le revers de B."
+  steps:
+    - "B varie au hasard entre le coin et le milieu de la demi-table."
+    - "A joue revers ou coup droit selon la balle, et renvoie toujours au même endroit."
+    - "2 minutes, puis on change de demi-table, puis on inverse les rôles."
+  tips:
+    - "Reste au centre de ta zone et lis la direction dès que la balle quitte la raquette du partenaire."
+  success: "10 échanges sans faute."
+  three: "Le troisième joueur remplace A toutes les 2 minutes."
+
+- id: aleatoire-toute-table
+  title: "Aléatoire sur toute la table"
+  players: [2, 3]
+  level: intermediaire
+  themes: [jeu-de-jambes, regularite]
+  duration: 10
+  material: []
+  type: semi-libre
+  summary: "Le partenaire joue n'importe où, tu renvoies toujours au même endroit."
+  setup: "B joue au hasard sur toute la table de A. A renvoie toujours sur le revers de B."
+  steps:
+    - "B varie la direction à chaque balle, à vitesse moyenne."
+    - "A doit choisir coup droit ou revers et se déplacer."
+    - "2 minutes par joueur."
+  tips:
+    - "Le milieu (le coude) est la zone la plus difficile : décide vite entre coup droit et revers."
+  success: "8 échanges sans faute."
+  three: "Le troisième joueur remplace A toutes les 2 minutes."
+
+- id: changement-rythme
+  title: "Changer de rythme"
+  players: [2, 3]
+  level: intermediaire
+  themes: [regularite, tactique]
+  duration: 10
+  material: []
+  type: semi-libre
+  summary: "Alterne balles lentes et rapides : le changement de vitesse est une arme en match."
+  setup: "Échange régulier en diagonale coup droit."
+  steps:
+    - "A joue 3 balles lentes et liftées, puis 1 balle rapide."
+    - "B s'adapte et garde la balle en jeu."
+    - "Ensuite, A change de rythme au hasard."
+    - "Inversez les rôles après 3 minutes."
+  tips:
+    - "La balle lente n'est pas une balle molle : elle doit avoir de la rotation."
+  success: "A change de rythme sans faire de faute, et B garde la balle sur la table."
+  three: "Le troisième joueur annonce « vite » ou « lent » au joueur A avant chaque balle."
+
+- id: placement-cibles
+  title: "Placer la balle sur des cibles"
+  players: [2, 3]
+  level: bases
+  themes: [placement, regularite]
+  duration: 10
+  material: [cibles]
+  type: regulier
+  summary: "Des cibles sur la table pour apprendre à placer la balle en échange régulier."
+  setup: "Pose une feuille A4 dans chaque coin de la table. Échange régulier en diagonale."
+  steps:
+    - "Échangez en diagonale coup droit : chaque balle doit tomber sur la feuille."
+    - "Comptez les balles sur la feuille en 2 minutes."
+    - "Même chose en revers."
+  success: "Plus de la moitié des balles sur la feuille."
+  variants:
+    - "Ajoute une feuille au milieu : un joueur alterne coin et milieu."
+  three: "Le troisième joueur compte les balles sur la cible, puis remplace un joueur."

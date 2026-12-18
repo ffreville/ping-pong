@@ -1,0 +1,196 @@
+# Service, remise de service et 3ᵉ balle.
+
+- id: lecture-effet
+  title: "Devine l'effet"
+  players: [2, 3]
+  level: bases
+  themes: [remise, service]
+  duration: 10
+  material: [panier]
+  type: semi-libre
+  summary: "Le serveur varie l'effet, le relanceur annonce ce qu'il voit avant de toucher la balle."
+  setup: "A sert avec un panier de balles. B relance."
+  steps:
+    - "A varie au hasard entre coupé, latéral et sans effet."
+    - "B annonce l'effet à voix haute dès que la raquette de A touche la balle."
+    - "B remet ensuite en poussette ou en remise simple."
+    - "Comptez les bonnes réponses sur 20 services, puis inversez."
+  tips:
+    - "Regarde la raquette au moment du contact, pas la balle : la direction de la raquette donne l'effet."
+    - "Raquette qui va vers le bas : coupé. Sur le côté : latéral. Vers l'avant sans brosser : sans effet."
+  success: "15 bonnes réponses sur 20."
+  three: "Le troisième joueur se place derrière le serveur pour voir ce qu'il fait vraiment, et confirme ou corrige l'annonce."
+  services: [pendulaire-lateral-coupe, faux-effet-pendulaire, revers-coupe-court]
+
+- id: remise-courte
+  title: "Remettre court"
+  players: [2, 3]
+  level: intermediaire
+  themes: [remise, poussette]
+  duration: 10
+  material: [panier]
+  type: regulier
+  summary: "Sur un service court coupé, remets court pour empêcher le serveur d'attaquer."
+  setup: "A sert coupé court au milieu, avec un panier de balles. B remet court."
+  steps:
+    - "A sert coupé court."
+    - "B avance le pied droit sous la table et remet court : la balle doit rebondir deux fois chez A."
+    - "20 remises, puis inversez les rôles."
+  tips:
+    - "Touche la balle tôt, juste après le rebond."
+    - "Geste très court, presque sans élan : la raquette accompagne la balle."
+  success: "12 remises sur 20 qui rebondiraient deux fois."
+  variants:
+    - "A varie entre coupé et sans effet : B doit adapter l'ouverture de sa raquette."
+  three: "Le troisième joueur ramasse les balles et remplace le relanceur toutes les 20 balles."
+  services: [revers-coupe-court, coup-droit-coupe-court]
+
+- id: remise-longue-coins
+  title: "Remise longue dans les coins"
+  players: [2, 3]
+  level: bases
+  themes: [remise, poussette, placement]
+  duration: 10
+  material: [panier]
+  type: regulier
+  summary: "Une poussette longue bien placée dans un coin gêne autant qu'une remise courte."
+  setup: "A sert coupé court. B remet en poussette longue, alternativement dans chaque coin."
+  steps:
+    - "B pousse long dans le coin revers de A."
+    - "Service suivant : B pousse long dans le coin coup droit de A."
+    - "Ensuite, B choisit le coin au dernier moment."
+    - "20 services, puis inversez."
+  tips:
+    - "Une poussette longue doit être basse et rapide, pas flottante."
+    - "Le coin coup droit adverse surprend souvent, surtout après plusieurs poussettes sur le revers."
+  success: "15 poussettes sur 20 dans les 30 derniers centimètres de la table."
+  three: "Le troisième joueur pose une raquette ou une cible dans chaque coin et compte les balles qui tombent à proximité."
+
+- id: remise-flip
+  title: "Flip sur service court"
+  players: [2, 3]
+  level: avance
+  themes: [remise, flip]
+  duration: 12
+  material: [panier]
+  type: regulier
+  summary: "Attaque directement un service court avec un flip (petit coup d'attaque au-dessus de la table)."
+  setup: "A sert court, peu coupé, avec un panier de balles. B flippe."
+  steps:
+    - "A sert court sur le revers de B."
+    - "B avance sous la table et flippe en revers, en diagonale."
+    - "Après 15 balles, A sert sur le coup droit de B : flip coup droit."
+    - "Inversez les rôles."
+  tips:
+    - "Le pied droit avance sous la table, le coude est haut, le poignet cassé vers l'intérieur."
+    - "Frappe la balle au sommet du rebond."
+  success: "10 flips sur 15 sur la table."
+  variants:
+    - "A ajoute du coupé : B doit ouvrir un peu plus la raquette."
+  three: "Le troisième joueur sert à la place de A pendant que A ramasse, puis on tourne."
+
+- id: service-troisieme-balle
+  title: "Service – 3ᵉ balle"
+  players: [2, 3]
+  level: bases
+  themes: [service, troisieme-balle, topspin]
+  duration: 15
+  material: []
+  type: regulier
+  summary: "Le schéma le plus joué en club : service court, remise en poussette longue, attaque en topspin."
+  setup: "A sert coupé court. B remet toujours en poussette longue sur le revers de A."
+  steps:
+    - "A sert coupé court."
+    - "B pousse long sur le revers de A."
+    - "A attaque en topspin (revers, ou coup droit en pivotant)."
+    - "Le point continue librement."
+    - "10 services, puis inversez."
+  tips:
+    - "Après le service, replace-toi tout de suite : la poussette arrive vite."
+    - "Sur la poussette, le topspin doit d'abord monter : vise la sécurité, pas la vitesse."
+  success: "7 topspins sur 10 sur la table."
+  variants:
+    - "B remet au hasard dans les deux coins."
+  three: "Le troisième joueur joue le point contre le gagnant : celui qui perd le point sort."
+  services: [revers-coupe-court, coup-droit-coupe-court, pendulaire-lateral-coupe]
+
+- id: troisieme-balle-libre
+  title: "3ᵉ balle sur remise libre"
+  players: [2, 3]
+  level: intermediaire
+  themes: [service, troisieme-balle, tactique]
+  duration: 15
+  material: []
+  type: semi-libre
+  summary: "Le relanceur remet comme il veut : le serveur doit trouver la bonne 3ᵉ balle."
+  setup: "A sert ce qu'il veut. B remet librement. On joue le point."
+  steps:
+    - "A sert."
+    - "B remet comme en match : court, long, flip."
+    - "A doit attaquer si la balle est longue, et remettre court ou pousser long si elle est courte."
+    - "On compte les points. 10 services chacun."
+  tips:
+    - "Prépare ton plan avant de servir : « si c'est long, je tope sur le revers »."
+  success: "Le serveur gagne au moins 6 points sur 10."
+  three: "Le troisième joueur note sur une feuille ce que le serveur a fait sur chaque type de remise."
+
+- id: quatrieme-balle
+  title: "4ᵉ balle : contrer l'ouverture"
+  players: [2, 3]
+  level: intermediaire
+  themes: [remise, bloc]
+  duration: 12
+  material: []
+  type: regulier
+  summary: "Côté relanceur : après ta poussette longue, le serveur attaque. Tu dois bloquer ou contre-attaquer."
+  setup: "A sert coupé court. B pousse long. A ouvre en topspin. B bloque. Le point continue."
+  steps:
+    - "A sert, B pousse long sur le revers de A."
+    - "A ouvre en topspin vers le revers de B."
+    - "B bloque, la raquette légèrement fermée, et place la balle loin de A."
+    - "10 balles, puis inversez."
+  tips:
+    - "Après ta poussette, recule d'un petit pas et prépare-toi : l'attaque est presque sûre."
+  success: "6 blocs sur 10 qui mettent le serveur en difficulté."
+  three: "Le troisième joueur remplace celui qui perd le point."
+
+- id: services-variables-match
+  title: "Match aux services imposés"
+  players: [2, 3]
+  level: bases
+  themes: [service, tactique]
+  duration: 20
+  material: []
+  type: libre
+  summary: "Un match normal, mais chaque joueur doit utiliser un service précis à chaque fois."
+  setup: "Choisissez chacun un service à tester (par exemple le pendulaire latéral-coupé)."
+  steps:
+    - "Jouez un set de 11 points."
+    - "Chacun ne sert que le service choisi."
+    - "Au set suivant, changez de service imposé."
+  tips:
+    - "Note quel service te fait gagner le plus de points : c'est ton service de match."
+  success: "Gagner au moins la moitié de tes points de service."
+  three: "Le troisième joueur arbitre et note les points gagnés sur chaque service, puis remplace le perdant."
+  services: [pendulaire-lateral-coupe, pioche-lateral-coupe, revers-coupe-court, long-rapide-coup-droit]
+
+- id: pendulaire-pioche-alterne
+  title: "Pendulaire ou pioche ?"
+  players: [2, 3]
+  level: intermediaire
+  themes: [service, remise]
+  duration: 15
+  material: [panier]
+  type: semi-libre
+  summary: "Deux services aux effets latéraux opposés depuis la même position : le relanceur doit les distinguer."
+  setup: "A sert depuis le coin revers avec un panier. B remet en poussette neutre."
+  steps:
+    - "A alterne au hasard pendulaire et pioche."
+    - "B remet sans compenser l'effet et observe où part sa remise."
+    - "Après 10 services, B essaie de compenser."
+    - "Inversez les rôles."
+  tips:
+    - "Après un pendulaire, une remise neutre part sur la droite du relanceur ; après une pioche, sur sa gauche."
+  success: "Le serveur trompe le relanceur au moins 3 fois sur 10."
+  three: "Le troisième joueur se place derrière le relanceur et annonce l'effet qu'il a vu, pour comparer."
+  services: [pendulaire-lateral-coupe, pioche-lateral-coupe]
