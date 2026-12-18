@@ -58,14 +58,15 @@ function ballTexture() {
   return tex;
 }
 
-function makeRacket(opacity = 1) {
+/** La face +Y (normale) touche la balle : rouge en coup droit, noire en revers. */
+function makeRacket(opacity = 1, strikeIsBlack = false) {
   const transparent = opacity < 1;
   const group = new THREE.Group();
   const wood = mat('#d6a66a', { transparent, opacity });
   const red = mat('#dc2626', { transparent, opacity, roughness: 0.5 });
   const black = mat('#111827', { transparent, opacity, roughness: 0.5 });
   // CylinderGeometry : groupes de matériaux [côté, dessus (+Y), dessous (-Y)]
-  const blade = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 1, 32), [wood, red, black]);
+  const blade = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 1, 32), strikeIsBlack ? [wood, black, red] : [wood, red, black]);
   blade.scale.set(1, 1, 1.05);
   const handle = new THREE.Mesh(new THREE.BoxGeometry(10, 2.4, 3), wood);
   handle.position.set(12.5, 0, 0);
@@ -99,8 +100,8 @@ export class ServeScene {
   private controls: OrbitControls;
   private ball: THREE.Mesh;
   private ballSpinAxis: THREE.Vector3;
-  private racket = makeRacket();
-  private onion = ONION.map((_, i) => makeRacket(0.28 - i * 0.07));
+  private racket: THREE.Group;
+  private onion: THREE.Group[];
   private figure = new Figure();
   private traveled: Line2;
   private traveledCount: number;
@@ -117,6 +118,9 @@ export class ServeScene {
     private keys: RacketKey[],
     private contact: number,
   ) {
+    const black = data.side === 'revers';
+    this.racket = makeRacket(1, black);
+    this.onion = ONION.map((_, i) => makeRacket(0.28 - i * 0.07, black));
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
@@ -337,7 +341,7 @@ export class ServeScene {
 
   /** Oriente une raquette ; le manche pointe vers l'épaule droite. Renvoie la position de la main. */
   private placeRacket(group: THREE.Group, r: RacketKey, pose: Pose, t: number): Vec3 {
-    const wrist = { angle: wristAt(this.contact, t), motion: racketVelocity(this.keys, t) };
+    const wrist = { angle: wristAt(this.contact, t) * (this.data.wrist ?? 1), motion: racketVelocity(this.keys, t) };
     const real = racketShape(r, pose.shoulderR, wrist);
     const center = toThree(r);
     const n = toThree(real.normal).sub(new THREE.Vector3(0, TABLE_H, 0)).normalize();

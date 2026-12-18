@@ -176,21 +176,27 @@ export class Figure {
     this.handL.position.copy(toThree(armL.end));
 
     // jambes : genoux fléchis vers l'avant des pieds
-    const legs: [Vec3, Vec3, Segment, Segment, Segment, THREE.Mesh, number][] = [
-      [pose.hipR, pose.footR, this.thighR, this.shinR, this.shortsR, this.shoeR, 1],
-      [pose.hipL, pose.footL, this.thighL, this.shinL, this.shortsL, this.shoeL, -1],
+    const legs: [Vec3, Vec3, number, number, Segment, Segment, Segment, THREE.Mesh, number][] = [
+      [pose.hipR, pose.footR, pose.footYawR, pose.heelR, this.thighR, this.shinR, this.shortsR, this.shoeR, 1],
+      [pose.hipL, pose.footL, pose.footYawL, pose.heelL, this.thighL, this.shinL, this.shortsL, this.shoeL, -1],
     ];
-    for (const [hip, foot, thigh, shin, short, shoeMesh, side] of legs) {
-      const pole = add(mul(pose.forward, 1), mul(pose.right, 0.25 * side));
-      const leg = solveJoint(hip, foot, BODY.thigh, BODY.shin, pole);
+    for (const [hip, foot, yawDeg, heel, thigh, shin, short, shoeMesh, side] of legs) {
+      const yaw = (yawDeg * Math.PI) / 180;
+      const fwd = { x: Math.cos(yaw), y: Math.sin(yaw), z: 0 };
+      const right = { x: Math.sin(yaw), y: -Math.cos(yaw), z: 0 };
+      // talon levé : la cheville monte, la pointe reste au sol
+      const tilt = heel * 0.6;
+      const ankle = add(foot, { x: 0, y: 0, z: Math.sin(tilt) * 12 });
+      const pole = add(mul(fwd, 1), mul(right, 0.25 * side));
+      const leg = solveJoint(hip, ankle, BODY.thigh, BODY.shin, pole);
       const h = toThree(hip);
       const k = toThree(leg.joint);
       thigh.set(h, k);
       short.set(h, h.clone().lerp(k, 0.45));
       shin.set(k, toThree(leg.end));
       const f = toThree(leg.end);
-      shoeMesh.position.copy(f).add(v3(mul(pose.forward, 6))).add(new THREE.Vector3(0, -3, 0));
-      shoeMesh.rotation.set(0, Math.atan2(pose.forward.y, pose.forward.x), 0);
+      shoeMesh.position.copy(f).add(v3(mul(fwd, 6 * Math.cos(tilt)))).add(new THREE.Vector3(0, -3 - Math.sin(tilt) * 6, 0));
+      shoeMesh.rotation.set(0, yaw, -tilt);
     }
   }
 }

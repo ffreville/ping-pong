@@ -20,6 +20,7 @@ const racketKey = z.object({
   z: z.number(),
   yaw: z.number(),
   pitch: z.number(),
+  tip: z.number().optional(),
 });
 
 const services = defineCollection({
@@ -43,6 +44,7 @@ const services = defineCollection({
         z: z.number().optional(),
         facing: z.number().optional(),
         readyFacing: z.number().optional(),
+        readyAt: z.object({ x: z.number(), y: z.number() }).optional(),
         twist: z.tuple([z.number(), z.number()]).optional(),
       }),
       spin: z.object({ top: z.number().min(-1).max(1), side: z.number().min(-1).max(1) }),
@@ -50,6 +52,7 @@ const services = defineCollection({
       racket: z.array(racketKey).min(1),
       events: z.array(z.object({ t: z.number(), label: z.string(), detail: z.string().optional() })),
       duration: z.number().optional(),
+      wrist: z.number().min(0).max(1.5).optional(),
     }),
   }),
 });

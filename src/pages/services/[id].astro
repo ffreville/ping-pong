@@ -2,7 +2,6 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ServeAnimation from '../../components/ServeAnimation.astro';
-import ContactZoom from '../../components/ContactZoom.astro';
 import { EFFECTS, LENGTHS, LEVELS, SIDES } from '../../lib/labels';
 import { url } from '../../lib/url';
 
@@ -14,6 +13,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const anim = { ...d.animation, side: d.side };
 ---
 
 <Base title={d.title} description={d.summary}>
@@ -31,16 +31,15 @@ const d = entry.data;
     <p class="goal"><strong>Objectif :</strong> {d.goal}</p>
   </header>
 
-  <ServeAnimation data={d.animation} title={d.title} />
+  <ServeAnimation data={anim} title={d.title} />
 
   <p class="legend">
     <span><i class="dot ball"></i> balle (les bandes montrent sa rotation)</span>
-    <span><i class="dot racket"></i> raquette : rouge = face qui frappe, noir = l'autre face</span>
+    <span><i class="dot racket"></i> raquette : face rouge = coup droit, face noire = revers (ici : {d.side === 'revers' ? 'revers, face noire' : 'coup droit, face rouge'})</span>
     <span><i class="dash"></i> trajet de la raquette ; les raquettes transparentes montrent le mouvement</span>
     <span><i class="dot bounce"></i> rebonds</span>
   </p>
 
-  <ContactZoom data={d.animation} />
 
   <article class="prose">
     <Content />

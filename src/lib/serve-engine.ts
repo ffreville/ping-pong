@@ -40,6 +40,12 @@ export interface RacketKey {
   yaw: number;
   /** Ouverture de la face, en degrés. 0 = face verticale, 90 = face tournée vers le plafond. */
   pitch: number;
+  /**
+   * Direction de la tête de raquette dans le plan du bois, en degrés (optionnel).
+   * 0 = vers le haut, 90 = vers la gauche du serveur, -90 = vers sa droite, 180 = vers le bas.
+   * Sans valeur, le manche pointe vers l'épaule.
+   */
+  tip?: number;
 }
 
 export interface Spin {
@@ -62,13 +68,17 @@ export interface ServeAnimationData {
    * twist : rotation du buste [à l'armé, après la frappe], en degrés (positif = vers la gauche).
    * readyFacing : orientation après le replacement (0 par défaut : face à la table).
    */
-  player: { x: number; y: number; z?: number; facing?: number; readyFacing?: number; twist?: [number, number] };
+  player: { x: number; y: number; z?: number; facing?: number; readyFacing?: number; readyAt?: { x: number; y: number }; twist?: [number, number] };
   ball: BallPoint[];
   racket: RacketKey[];
   spin: Spin;
+  /** Côté de raquette qui frappe : coup droit = face rouge, revers = face noire. */
+  side?: 'coup-droit' | 'revers';
   events: ServeEvent[];
   /** Durée totale (s) avant de reboucler. Par défaut : dernier point + 0,6 s. */
   duration?: number;
+  /** Amplitude du jeu de poignet (1 par défaut, 0 = poignet fixe). */
+  wrist?: number;
 }
 
 export interface Vec3 {
@@ -155,6 +165,7 @@ export function racketAt(keys: RacketKey[], t: number): RacketKey | null {
         z: c('z'),
         yaw: lerp(a.yaw, b.yaw, s),
         pitch: lerp(a.pitch, b.pitch, s),
+        ...(a.tip !== undefined && b.tip !== undefined ? { tip: lerp(a.tip, b.tip, s) } : {}),
       };
     }
   }
@@ -213,6 +224,15 @@ export function racketShape(r: RacketKey, shoulder: Vec3, wrist?: { angle: numbe
   let toShoulder = sub(shoulder, c);
   toShoulder = sub(toShoulder, mul(n, dot(toShoulder, n)));
   let u = Math.hypot(toShoulder.x, toShoulder.y, toShoulder.z) < 1e-3 ? norm(cross(n, { x: 0, y: 0, z: 1 })) : norm(toShoulder);
+  if (r.tip !== undefined) {
+    // tête de raquette imposée : repère du plan du bois (haut, gauche)
+    const z = { x: 0, y: 0, z: 1 };
+    let up = sub(z, mul(n, dot(z, n)));
+    up = Math.hypot(up.x, up.y, up.z) < 1e-3 ? norm(cross({ x: 0, y: 1, z: 0 }, n)) : norm(up);
+    const left = cross(up, n);
+    const a = (r.tip * Math.PI) / 180;
+    u = mul(add(mul(up, Math.cos(a)), mul(left, Math.sin(a))), -1);
+  }
   // poignet : angle > 0 = poignet cassé, la main devance le bois dans le sens du geste
   if (wrist && Math.abs(wrist.angle) > 0.1 && Math.hypot(wrist.motion.x, wrist.motion.y, wrist.motion.z) > 1e-3) {
     const side = cross(n, u);
@@ -292,6 +312,21 @@ export interface Pose {
   right: Vec3;
   /** Direction du regard des pieds (orientation de base). */
   forward: Vec3;
+  /** Orientation de chaque pied (degrés, vue de dessus) et levée du talon (0 → 1). */
+  footYawR: number;
+  footYawL: number;
+  heelR: number;
+  heelL: number;
+}
+
+/** Pieds imposés (position au sol, orientation, talon) ; sinon posés selon `facing`. */
+export interface Feet {
+  r: Vec3;
+  l: Vec3;
+  yawR: number;
+  yawL: number;
+  heelR: number;
+  heelL: number;
 }
 
 const flat = (deg: number) => {
@@ -306,7 +341,7 @@ const flat = (deg: number) => {
 export function bodyPose(
   player: ServeAnimationData['player'],
   twist = 0,
-  opts: { pelvisOffset?: Vec3; facing?: number } = {},
+  opts: { pelvisOffset?: Vec3; facing?: number; hipTurn?: number; feet?: Feet } = {},
 ): Pose {
   const facing = opts.facing ?? player.facing ?? 0;
   const off = opts.pelvisOffset ?? { x: 0, y: 0, z: 0 };
@@ -320,7 +355,7 @@ export function bodyPose(
   const chest = add(pelvis, mul(up, BODY.spine));
   const neck = add(pelvis, mul(up, BODY.spine + 6));
   const head = add(pelvis, mul(up, BODY.spine + 19));
-  const hipYaw = flat(facing + twist * 0.4);
+  const hipYaw = flat(facing + twist * (opts.hipTurn ?? 0.4));
   const base = flat(facing);
   const floor = -76 + 4;
   return {
@@ -332,11 +367,15 @@ export function bodyPose(
     shoulderL: add(chest, mul(right, -BODY.shoulderHalf)),
     hipR: add(add(pelvis, mul(hipYaw.right, BODY.hipHalf)), { x: 0, y: 0, z: -4 }),
     hipL: add(add(pelvis, mul(hipYaw.right, -BODY.hipHalf)), { x: 0, y: 0, z: -4 }),
-    footR: { ...add(add(feetAt, mul(base.right, 22)), mul(base.fwd, -6)), z: floor },
-    footL: { ...add(add(feetAt, mul(base.right, -22)), mul(base.fwd, 10)), z: floor },
+    footR: opts.feet ? { ...opts.feet.r, z: floor + opts.feet.r.z } : { ...add(add(feetAt, mul(base.right, 22)), mul(base.fwd, -6)), z: floor },
+    footL: opts.feet ? { ...opts.feet.l, z: floor + opts.feet.l.z } : { ...add(add(feetAt, mul(base.right, -22)), mul(base.fwd, 10)), z: floor },
     up,
     right,
     forward: base.fwd,
+    footYawR: opts.feet?.yawR ?? facing,
+    footYawL: opts.feet?.yawL ?? facing,
+    heelR: opts.feet?.heelR ?? 0,
+    heelL: opts.feet?.heelL ?? 0,
   };
 }
 
@@ -357,9 +396,35 @@ function phases(contact: number, t: number) {
   };
 }
 
+/** Appuis de départ (service) et d'arrivée (prêt pour la 3ᵉ balle), au sol (z = 0). */
+function stances(player: ServeAnimationData['player']) {
+  const a = flat(player.facing ?? 0);
+  const b = flat(player.readyFacing ?? 0);
+  const at = { x: player.x, y: player.y, z: 0 };
+  const ready = { x: player.readyAt?.x ?? player.x, y: player.readyAt?.y ?? player.y, z: 0 };
+  return {
+    serve: {
+      r: add(add(at, mul(a.right, 22)), mul(a.fwd, -6)),
+      l: add(add(at, mul(a.right, -22)), mul(a.fwd, 10)),
+    },
+    ready: {
+      r: add(ready, mul(b.right, 24)),
+      l: add(ready, mul(b.right, -24)),
+    },
+  };
+}
+
+const lerp3 = (a: Vec3, b: Vec3, s: number): Vec3 => add(a, mul(sub(b, a), s));
+/** Avancement d'un pas entre t0 et t1 (0 → 1), avec la hauteur de levée du pied. */
+function step(t: number, t0: number, t1: number, lift: number) {
+  const s = smooth((t - t0) / (t1 - t0));
+  return { s, z: lift * Math.sin(Math.PI * Math.min(Math.max((t - t0) / (t1 - t0), 0), 1)) };
+}
+
 /**
- * Pose complète du joueur à l'instant t : rotation du buste, transfert du poids
- * de l'arrière vers l'avant, flexion au contact, puis replacement face à la table.
+ * Pose complète du joueur à l'instant t : rotation du buste et des hanches,
+ * pivot du pied arrière sur la pointe, transfert du poids, flexion au contact,
+ * puis deux pas (pied droit, puis pied gauche) pour se replacer face à la table.
  */
 export function poseAt(player: ServeAnimationData['player'], contact: number, t: number): Pose {
   const { windup, swing, recover } = phases(contact, t);
@@ -368,8 +433,30 @@ export function poseAt(player: ServeAnimationData['player'], contact: number, t:
   // le poids passe de la jambe arrière à la jambe avant
   const weight = (t < contact - 0.3 ? -6 * windup : -6 + 12 * swing) * (1 - recover);
   const dip = -4 * Math.exp(-(((t - contact) / 0.15) ** 2));
-  const facing = (player.facing ?? 0) * (1 - recover) + (player.readyFacing ?? 0) * recover;
-  return bodyPose(player, twist, { pelvisOffset: { x: weight, y: 0, z: dip }, facing });
+  const f0 = player.facing ?? 0;
+  const f1 = player.readyFacing ?? 0;
+  const facing = f0 + (f1 - f0) * recover;
+
+  // appuis : le pied droit pivote sur la pointe pendant la frappe, puis chaque pied fait un pas
+  const st = stances(player);
+  const hipTurn = 0.7;
+  const pivot = Math.max(twist - from, 0) * hipTurn * (1 - recover);
+  const heelUp = smooth((t - (contact - 0.15)) / 0.2) * (1 - smooth((t - (contact + 0.3)) / 0.2));
+  const sr = step(t, contact + 0.25, contact + 0.6, 7);
+  const sl = step(t, contact + 0.45, contact + 0.8, 5);
+  const feet: Feet = {
+    r: { ...lerp3(st.serve.r, st.ready.r, sr.s), z: sr.z + heelUp * 3 },
+    l: { ...lerp3(st.serve.l, st.ready.l, sl.s), z: sl.z },
+    yawR: f0 + pivot * (1 - sr.s) + (f1 - 10 - f0) * sr.s,
+    yawL: f0 + (f1 + 10 - f0) * sl.s,
+    heelR: Math.max(heelUp, sr.z / 7),
+    heelL: sl.z / 10,
+  };
+  // le bassin suit le milieu des appuis
+  const mid0 = mul(add(st.serve.r, st.serve.l), 0.5);
+  const mid = mul(add(feet.r, feet.l), 0.5);
+  const off = { x: mid.x - mid0.x + weight, y: mid.y - mid0.y, z: dip - Math.max(sr.z, sl.z) * 0.15 };
+  return bodyPose(player, twist, { pelvisOffset: off, facing, hipTurn, feet: { ...feet, r: { ...feet.r }, l: { ...feet.l } } });
 }
 
 /** Angle du poignet (degrés) : cassé à l'armé, relâché juste après le contact, neutre ensuite. */
