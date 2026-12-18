@@ -1,0 +1,47 @@
+---
+/** Bouton « Ajouter aux favoris », enregistré dans le navigateur (localStorage). */
+interface Props {
+  id: string;
+  kind: 'exercice' | 'service';
+  title: string;
+  href: string;
+}
+const { id, kind, title, href } = Astro.props;
+---
+
+<button type="button" class="fav" data-fav={JSON.stringify({ id: `${kind}:${id}`, kind, title, href })} aria-pressed="false">
+  <span class="off">☆ Ajouter aux favoris</span>
+  <span class="on">★ Dans tes favoris</span>
+</button>
+
+<script>
+  import { isFav, toggleFav } from '../lib/favoris';
+
+  document.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach((btn) => {
+    const item = JSON.parse(btn.dataset.fav!);
+    const sync = () => btn.setAttribute('aria-pressed', String(isFav(item.id)));
+    btn.addEventListener('click', () => {
+      toggleFav(item);
+      sync();
+    });
+    sync();
+  });
+</script>
+
+<style>
+  .fav {
+    font-size: 0.9rem;
+  }
+  .fav .on,
+  .fav[aria-pressed='true'] .off {
+    display: none;
+  }
+  .fav[aria-pressed='true'] .on {
+    display: inline;
+  }
+  .fav[aria-pressed='true'] {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+</style>

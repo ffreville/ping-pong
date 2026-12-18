@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const blades = [
+  { name: 'Allround (ALL)', speed: 1, for: 'Débuter et apprendre les gestes.', why: 'Lent et souple : la balle reste longtemps sur la raquette, tu sens mieux ce que tu fais.' },
+  { name: 'Allround + / Offensif – (ALL+, OFF–)', speed: 2, for: 'Joueurs de club qui commencent à attaquer (500 à 900 points environ).', why: 'Le meilleur compromis : assez de vitesse pour finir le point, assez de contrôle pour la remise et la poussette.' },
+  { name: 'Offensif (OFF)', speed: 3, for: 'Joueurs réguliers qui attaquent beaucoup.', why: 'Plus rapide, mais les fautes en remise et en poussette augmentent si la technique n’est pas encore stable.' },
+  { name: 'Offensif + (OFF+)', speed: 4, for: 'Joueurs confirmés.', why: 'Très rapide : demande une technique solide pour garder le contrôle.' },
+];
+---
+
+<Base title="Matériel" description="Bien choisir et entretenir sa raquette de tennis de table : bois, revêtements, épaisseur, entretien.">
+  <h1>Matériel</h1>
+  <p class="lead">
+    Pas de marque ni de prix ici : seulement les principes pour choisir et entretenir ta raquette. À 500–900 points, le matériel compte beaucoup moins
+    que la technique… mais un mauvais choix peut te freiner.
+  </p>
+
+  <div class="callout">
+    <strong>La règle d'or :</strong> choisis un matériel un peu <em>plus lent</em> que ce que tu crois. Le contrôle fait gagner plus de points en club
+    que la vitesse.
+  </div>
+
+  <section>
+    <h2>La raquette : un bois et deux revêtements</h2>
+    <p>
+      Une raquette de compétition se compose d'un <strong>bois</strong> (la palette et le manche) et de deux <strong>revêtements</strong> collés dessus :
+      un rouge et un noir (ou une autre couleur vive autorisée), obligatoirement de couleurs différentes. Les raquettes « toutes faites » vendues en
+      magasin de sport conviennent pour débuter ; dès que tu joues en club toutes les semaines, une raquette composée (bois + revêtements choisis) devient
+      intéressante.
+    </p>
+  </section>
+
+  <section>
+    <h2>Choisir son bois</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Catégorie</th><th>Vitesse</th><th>Pour qui</th><th>Pourquoi</th></tr>
+        </thead>
+        <tbody>
+          {
+            blades.map((b) => (
+              <tr>
+                <td><strong>{b.name}</strong></td>
+                <td aria-label={`${b.speed} sur 4`}>{'●'.repeat(b.speed)}{'○'.repeat(4 - b.speed)}</td>
+                <td>{b.for}</td>
+                <td>{b.why}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Nombre de plis</strong> : 5 plis de bois = plus de contrôle ; 7 plis ou plis « composites » (carbone…) = plus rapide et plus dur.</li>
+      <li><strong>Manche</strong> : évasé (FL) pour la plupart des joueurs, droit (ST) si tu changes souvent de prise. Essaie-les en main si possible.</li>
+      <li><strong>Poids</strong> : un bois de 80 à 90 g donne une raquette complète d'environ 170 à 190 g, confortable pour la plupart des joueurs.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Choisir ses revêtements</h2>
+    <div class="cards">
+      <article>
+        <h3>Picots intérieurs (backside)</h3>
+        <p>Le revêtement classique, lisse. Il permet tous les effets. <strong>C'est celui qu'il te faut des deux côtés</strong> si tu ne sais pas quoi choisir.</p>
+      </article>
+      <article>
+        <h3>Picots courts</h3>
+        <p>Petits picots vers l'extérieur. Moins d'effet, mais moins sensible aux effets adverses. Pour un jeu de contre et de frappe, souvent en revers.</p>
+      </article>
+      <article>
+        <h3>Picots longs</h3>
+        <p>Longs picots souples qui renvoient l'effet adverse de façon déroutante. Un jeu particulier, à choisir avec un entraîneur.</p>
+      </article>
+      <article>
+        <h3>Anti-top</h3>
+        <p>Surface lisse sans adhérence. Rare : réservé à des styles de jeu très spécifiques.</p>
+      </article>
+    </div>
+    <h3>Épaisseur de mousse</h3>
+    <ul>
+      <li><strong>1,5 à 1,8 mm</strong> : plus de contrôle, idéal pour progresser, et souvent en revers.</li>
+      <li><strong>2,0 mm et plus (max)</strong> : plus de vitesse et d'effet en attaque, mais moins tolérant.</li>
+    </ul>
+    <h3>Dureté</h3>
+    <p>Une mousse <strong>tendre</strong> « accroche » la balle même avec un geste peu rapide : c'est le bon choix pour la plupart des joueurs de club. Une mousse dure demande un geste ample et puissant.</p>
+  </section>
+
+  <section>
+    <h2>Entretien</h2>
+    <ul>
+      <li><strong>Nettoie tes revêtements</strong> après chaque séance avec un nettoyant adapté ou de l'eau et une éponge douce : la poussière fait perdre de l'adhérence.</li>
+      <li><strong>Range la raquette dans une housse</strong>, à l'abri du soleil et de la chaleur (pas dans une voiture en été).</li>
+      <li><strong>Ne touche pas les revêtements avec les doigts</strong> : le gras réduit l'effet.</li>
+      <li><strong>Change tes revêtements</strong> quand ils deviennent lisses, perdent leur adhérence ou sont abîmés au bord. Pour un joueur qui s'entraîne deux fois par semaine, cela arrive souvent au bout de quelques mois.</li>
+      <li><strong>Colle autorisée uniquement</strong> : en compétition, on utilise une colle à base d'eau. Les colles à solvant sont interdites.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Le reste de l'équipement</h2>
+    <ul>
+      <li><strong>Chaussures</strong> : des chaussures de sport en salle à semelle fine et adhérente. Les chaussures de course glissent et sont trop hautes.</li>
+      <li><strong>Tenue</strong> : en compétition, maillot d'une couleur différente de celle de la balle (pas de blanc si la balle est blanche).</li>
+      <li><strong>Balles</strong> : pour l'entraînement en panier, des balles plastique d'entraînement suffisent ; les balles « 3 étoiles » sont celles des compétitions.</li>
+    </ul>
+  </section>
+
+  <p class="note">
+    Avant d'acheter, demande à essayer la raquette d'un partenaire de club et parles-en à ton entraîneur. Les mots techniques sont expliqués dans le <a
+      href={url('lexique/')}>lexique</a
+    >.
+  </p>
+</Base>
+
+<style>
+  .lead {
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .callout {
+    background: var(--accent-soft);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    max-width: 70ch;
+  }
+  section {
+    max-width: 75ch;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--surface);
+    font-size: 0.93rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: var(--floor);
+  }
+  td:nth-child(2) {
+    color: var(--accent-strong);
+    white-space: nowrap;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+  }
+  .cards article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.2rem 1rem 0.6rem;
+  }
+  .cards h3 {
+    font-size: 1rem;
+  }
+  .cards p {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .note {
+    color: var(--muted);
+  }
+</style>

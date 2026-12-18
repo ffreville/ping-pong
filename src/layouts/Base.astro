@@ -13,9 +13,11 @@ const nav = [
   { href: url('services/'), label: 'Services', ready: true },
   { href: url('remises/'), label: 'Remises', ready: true },
   { href: url('exercices/'), label: 'Exercices', ready: true },
+  { href: url('programmes/'), label: 'Programmes', ready: true },
   { href: url('seance/'), label: 'Séance', ready: true },
   { href: url('outils/'), label: 'Outils', ready: true },
-  { href: url('lexique/'), label: 'Lexique', ready: true },
+  { href: url('materiel/'), label: 'Matériel', ready: true },
+  { href: url('favoris/'), label: '★ Favoris', ready: true },
 ];
 ---
 
@@ -26,6 +28,9 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <link rel="manifest" href={url('manifest.webmanifest')} />
+    <meta name="theme-color" content="#f97316" />
+    <link rel="apple-touch-icon" href={url('favicon.svg')} />
     <title>{title} · Ping Pong Club</title>
   </head>
   <body>
@@ -54,8 +59,21 @@ const nav = [
     </main>
     <footer class="container">
       <p>Fiches d'entraînement pour joueurs droitiers de club. Les animations sont des schémas : elles montrent la trajectoire et l'effet, pas une reproduction exacte du geste.</p>
-      <p class="links"><a href={url('outils/score/')}>Compteur de score</a> · <a href={url('outils/minuteur/')}>Minuteur</a> · <a href={url('lexique/')}>Lexique</a></p>
+      <p class="links">
+        <a href={url('outils/score/')}>Compteur de score</a> · <a href={url('outils/minuteur/')}>Minuteur</a> · <a href={url('carnet/')}>Carnet</a> · <a
+          href={url('programmes/')}>Programmes</a
+        > · <a href={url('regles/')}>Règles du jeu</a> · <a href={url('lexique/')}>Lexique</a> · <a href={url('materiel/')}>Matériel</a>
+      </p>
     </footer>
+    {
+      import.meta.env.PROD && (
+        <script is:inline define:vars={{ sw: url('sw.js'), scope: url() }}>
+          if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register(sw, { scope }).catch(() => {}));
+          }
+        </script>
+      )
+    }
   </body>
 </html>
 

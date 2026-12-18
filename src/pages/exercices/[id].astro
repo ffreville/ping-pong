@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import FavButton from '../../components/FavButton.astro';
 import { LEVELS, MATERIAL, THEMES, TYPES } from '../../lib/labels';
 import { url } from '../../lib/url';
 
@@ -36,6 +37,10 @@ const playersLabel = d.players.map((p) => (p === 1 ? 'seul' : `à ${p}`)).join('
       {d.material.map((m) => <span class="chip">{MATERIAL[m]}</span>)}
     </div>
     <p class="summary">{d.summary}</p>
+    <div class="actions">
+      <FavButton id={entry.id} kind="exercice" title={d.title} href={url(`exercices/${entry.id}/`)} />
+      <button type="button" class="print" onclick="window.print()">🖨 Imprimer la fiche</button>
+    </div>
     <p class="themes">
       {d.themes.map((t) => (
         <a href={url(`exercices/?theme=${t}`)}>{THEMES[t]}</a>
@@ -124,6 +129,26 @@ const playersLabel = d.players.map((p) => (p === 1 ? 'seul' : `à ${p}`)).join('
 </Base>
 
 <style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .print {
+    font-size: 0.9rem;
+  }
+  @media print {
+    :global(header),
+    :global(footer),
+    .crumbs,
+    .actions {
+      display: none !important;
+    }
+    .block {
+      break-inside: avoid;
+    }
+  }
   .crumbs {
     margin: 0 0 0.5rem;
   }

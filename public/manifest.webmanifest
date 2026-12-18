@@ -1,0 +1,12 @@
+{
+  "name": "Ping Pong Club",
+  "short_name": "Ping Pong",
+  "description": "Fiches d'entraînement de tennis de table : services, remises, exercices, outils.",
+  "lang": "fr",
+  "start_url": "/ping-pong/",
+  "scope": "/ping-pong/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#f97316",
+  "icons": [{ "src": "/ping-pong/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

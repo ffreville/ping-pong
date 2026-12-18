@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Mes favoris" description="Tes exercices et services favoris, enregistrés dans ton navigateur.">
+  <h1>Mes favoris</h1>
+  <p class="lead">
+    Les exercices et services que tu as marqués d'une ★. Ils sont enregistrés seulement dans ce navigateur, sur cet appareil.
+  </p>
+  <div data-favs></div>
+  <p class="empty" data-empty hidden>
+    Tu n'as pas encore de favoris. Ouvre un <a href={url('exercices/')}>exercice</a> ou un <a href={url('services/')}>service</a> et touche « ☆ Ajouter aux
+    favoris ».
+  </p>
+</Base>
+
+<script>
+  import { listFavs, removeFav } from '../lib/favoris';
+
+  const box = document.querySelector<HTMLElement>('[data-favs]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function render() {
+    const favs = listFavs();
+    empty.hidden = favs.length > 0;
+    const groups = [
+      { kind: 'exercice', title: 'Exercices' },
+      { kind: 'service', title: 'Services' },
+    ];
+    box.innerHTML = groups
+      .map((g) => {
+        const items = favs.filter((f) => f.kind === g.kind);
+        if (!items.length) return '';
+        return `<section><h2>${g.title} (${items.length})</h2><ul class="list">${items
+          .map(
+            (f) =>
+              `<li><a href="${esc(f.href)}">${esc(f.title)}</a><button type="button" data-remove="${esc(f.id)}" aria-label="Retirer ${esc(f.title)} des favoris">Retirer</button></li>`,
+          )
+          .join('')}</ul></section>`;
+      })
+      .join('');
+  }
+  box.addEventListener('click', (ev) => {
+    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-remove]');
+    if (!btn) return;
+    removeFav(btn.dataset.remove!);
+    render();
+  });
+  render();
+</script>
+
+<style>
+  .lead,
+  .empty {
+    color: var(--muted);
+    max-width: 65ch;
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    max-width: 640px;
+  }
+  .list :global(li) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+  }
+  .list :global(button) {
+    font-size: 0.85rem;
+  }
+</style>

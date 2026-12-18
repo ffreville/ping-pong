@@ -1,0 +1,413 @@
+---
+import Base from '../layouts/Base.astro';
+import { THEMES } from '../lib/labels';
+---
+
+<Base title="Carnet d'entraînement" description="Note tes séances et tes matchs de tennis de table pour suivre ta progression.">
+  <h1>Carnet d'entraînement</h1>
+  <p class="lead">
+    Note chaque séance et chaque match : tu verras ce que tu travailles vraiment et tes progrès. Tout reste enregistré dans ce navigateur ; pense à
+    exporter ton carnet de temps en temps pour le sauvegarder.
+  </p>
+
+  <section class="stats" data-stats aria-live="polite"></section>
+
+  <form class="entry" data-form>
+    <h2>Nouvelle entrée</h2>
+    <div class="row">
+      <label>Date <input type="date" name="date" required /></label>
+      <label
+        >Type
+        <select name="kind">
+          <option value="entrainement">Entraînement</option>
+          <option value="seul">Seul</option>
+          <option value="match">Match</option>
+          <option value="competition">Compétition</option>
+        </select>
+      </label>
+      <label>Durée (min) <input type="number" name="minutes" min="5" max="600" step="5" value="90" required /></label>
+    </div>
+    <fieldset>
+      <legend>Ce que tu as travaillé</legend>
+      <div class="chips-select">
+        {
+          Object.entries(THEMES).map(([k, v]) => (
+            <label class="chk">
+              <input type="checkbox" name="themes" value={k} />
+              <span>{v}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <div class="row match-only" data-match hidden>
+      <label
+        >Résultat
+        <select name="result">
+          <option value="">—</option>
+          <option value="win">Gagné</option>
+          <option value="loss">Perdu</option>
+        </select>
+      </label>
+      <label>Classement de l'adversaire <input type="number" name="opponent" min="500" max="4000" step="1" placeholder="ex. 650" /></label>
+    </div>
+    <fieldset>
+      <legend>Ressenti</legend>
+      <div class="mood">
+        {
+          ['😣', '😕', '😐', '🙂', '😄'].map((e, i) => (
+            <label>
+              <input type="radio" name="mood" value={i + 1} checked={i === 3} />
+              <span>{e}</span>
+            </label>
+          ))
+        }
+      </div>
+    </fieldset>
+    <label class="notes">Notes <textarea name="notes" rows="3" placeholder="Ce qui a marché, ce qu'il faut retravailler…"></textarea></label>
+    <button type="submit" class="primary">Enregistrer</button>
+  </form>
+
+  <section>
+    <div class="list-head">
+      <h2>Historique</h2>
+      <div class="io">
+        <button type="button" data-export>⬇ Exporter</button>
+        <label class="import">⬆ Importer <input type="file" accept="application/json" data-import hidden /></label>
+      </div>
+    </div>
+    <ul class="entries" data-list></ul>
+    <p class="empty" data-empty>Ton carnet est vide pour l'instant.</p>
+  </section>
+
+  <script type="application/json" id="theme-labels" set:html={JSON.stringify(THEMES)} />
+</Base>
+
+<script>
+  type Entry = {
+    id: string;
+    date: string;
+    kind: 'entrainement' | 'seul' | 'match' | 'competition';
+    minutes: number;
+    themes: string[];
+    result?: 'win' | 'loss' | '';
+    opponent?: number;
+    mood: number;
+    notes: string;
+  };
+  const KEY = 'pingpong-carnet';
+  const THEMES = JSON.parse(document.getElementById('theme-labels')!.textContent!) as Record<string, string>;
+  const KINDS = { entrainement: 'Entraînement', seul: 'Seul', match: 'Match', competition: 'Compétition' };
+  const MOODS = ['😣', '😕', '😐', '🙂', '😄'];
+
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const list = document.querySelector<HTMLElement>('[data-list]')!;
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const stats = document.querySelector<HTMLElement>('[data-stats]')!;
+  const matchRow = document.querySelector<HTMLElement>('[data-match]')!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  const load = (): Entry[] => {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+      return Array.isArray(v) ? v : [];
+    } catch {
+      return [];
+    }
+  };
+  const save = (e: Entry[]) => localStorage.setItem(KEY, JSON.stringify(e));
+  const today = () => new Date().toISOString().slice(0, 10);
+  (form.elements.namedItem('date') as HTMLInputElement).value = today();
+
+  const isMatch = (k: string) => k === 'match' || k === 'competition';
+  form.addEventListener('change', () => {
+    matchRow.hidden = !isMatch(String(new FormData(form).get('kind')));
+  });
+
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(form);
+    const kind = String(fd.get('kind')) as Entry['kind'];
+    const entry: Entry = {
+      id: `${Date.now()}`,
+      date: String(fd.get('date')),
+      kind,
+      minutes: Number(fd.get('minutes')),
+      themes: fd.getAll('themes').map(String),
+      mood: Number(fd.get('mood') ?? 4),
+      notes: String(fd.get('notes') ?? '').trim(),
+      ...(isMatch(kind) ? { result: String(fd.get('result') ?? '') as Entry['result'], opponent: Number(fd.get('opponent')) || undefined } : {}),
+    };
+    save([...load(), entry]);
+    form.querySelectorAll<HTMLInputElement>('[name="themes"]').forEach((c) => (c.checked = false));
+    (form.elements.namedItem('notes') as HTMLTextAreaElement).value = '';
+    render();
+  });
+
+  function renderStats(entries: Entry[]) {
+    const now = new Date();
+    const month = now.toISOString().slice(0, 7);
+    const weekAgo = new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10);
+    const inMonth = entries.filter((e) => e.date.startsWith(month));
+    const inWeek = entries.filter((e) => e.date >= weekAgo);
+    const matches = entries.filter((e) => isMatch(e.kind) && e.result);
+    const wins = matches.filter((e) => e.result === 'win').length;
+    const themeCount = new Map<string, number>();
+    entries.forEach((e) => e.themes.forEach((t) => themeCount.set(t, (themeCount.get(t) ?? 0) + 1)));
+    const top = [...themeCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const never = Object.keys(THEMES).filter((t) => !themeCount.has(t) && t !== 'echauffement');
+    const h = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`);
+    stats.innerHTML = `
+      <div class="tile"><span class="num">${inWeek.length}</span><span>séances ces 7 jours</span></div>
+      <div class="tile"><span class="num">${h(inMonth.reduce((a, e) => a + e.minutes, 0))}</span><span>de ping ce mois-ci</span></div>
+      <div class="tile"><span class="num">${entries.length}</span><span>entrées au total</span></div>
+      <div class="tile"><span class="num">${matches.length ? `${wins}/${matches.length}` : '—'}</span><span>matchs gagnés</span></div>
+      ${
+        top.length
+          ? `<p class="insight">Tu travailles surtout : <strong>${top.map(([t]) => esc(THEMES[t] ?? t)).join(', ')}</strong>.${
+              never.length ? ` Jamais noté : ${never.slice(0, 3).map((t) => esc(THEMES[t] ?? t)).join(', ')}…` : ''
+            }</p>`
+          : ''
+      }`;
+  }
+
+  function render() {
+    const entries = load().sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    empty.hidden = entries.length > 0;
+    renderStats(entries);
+    list.innerHTML = entries
+      .map((e) => {
+        const date = new Date(`${e.date}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        const res = e.result === 'win' ? '<span class="win">Gagné</span>' : e.result === 'loss' ? '<span class="loss">Perdu</span>' : '';
+        const opp = e.opponent ? ` contre ${e.opponent} pts` : '';
+        return `<li>
+          <div class="top"><strong>${date}</strong> · ${KINDS[e.kind]} · ${e.minutes} min ${res}${opp} <span class="m">${MOODS[e.mood - 1] ?? ''}</span>
+          <button type="button" data-del="${e.id}" aria-label="Supprimer cette entrée">✕</button></div>
+          ${e.themes.length ? `<div class="t">${e.themes.map((t) => esc(THEMES[t] ?? t)).join(' · ')}</div>` : ''}
+          ${e.notes ? `<p>${esc(e.notes)}</p>` : ''}
+        </li>`;
+      })
+      .join('');
+  }
+
+  list.addEventListener('click', (ev) => {
+    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('[data-del]');
+    if (!btn || !confirm('Supprimer cette entrée ?')) return;
+    save(load().filter((e) => e.id !== btn.dataset.del));
+    render();
+  });
+
+  document.querySelector('[data-export]')!.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(load(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `carnet-ping-${today()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.querySelector<HTMLInputElement>('[data-import]')!.addEventListener('change', async (ev) => {
+    const file = (ev.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) throw new Error();
+      const valid = data.filter((e) => e && typeof e.date === 'string' && typeof e.minutes === 'number') as Entry[];
+      const known = new Set(load().map((e) => e.id));
+      save([...load(), ...valid.filter((e) => !known.has(e.id))]);
+      render();
+      alert(`${valid.length} entrées importées.`);
+    } catch {
+      alert('Ce fichier ne ressemble pas à un carnet exporté.');
+    }
+  });
+  render();
+</script>
+
+<style>
+  .lead {
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.7rem;
+    margin: 1rem 0;
+  }
+  .stats :global(.tile) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .stats :global(.num) {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .stats :global(.insight) {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+  }
+  .entry {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.4rem 1.2rem 1rem;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .entry h2 {
+    margin-bottom: 0;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+  }
+  .row[hidden] {
+    display: none;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-left: 0.3rem;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  legend {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+  .chips-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .chk input {
+    position: absolute;
+    opacity: 0;
+  }
+  .chk span {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .chk input:checked + span {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .chk input:focus-visible + span {
+    outline: 3px solid var(--accent);
+  }
+  .mood {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .mood input {
+    position: absolute;
+    opacity: 0;
+  }
+  .mood span {
+    font-size: 1.6rem;
+    cursor: pointer;
+    filter: grayscale(1);
+    opacity: 0.5;
+  }
+  .mood input:checked + span {
+    filter: none;
+    opacity: 1;
+  }
+  .mood input:focus-visible + span {
+    outline: 3px solid var(--accent);
+  }
+  .notes {
+    display: grid;
+    gap: 0.3rem;
+    font-weight: 600;
+  }
+  .notes textarea {
+    margin: 0;
+    font-weight: 400;
+  }
+  .entry button[type='submit'] {
+    justify-self: start;
+  }
+  .list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .io {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .import {
+    font-size: 0.95rem;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+  }
+  .entries {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .entries :global(li) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+  }
+  .entries :global(.top) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .entries :global(.top button) {
+    margin-left: auto;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.8rem;
+  }
+  .entries :global(.t) {
+    font-size: 0.85rem;
+    color: var(--accent-strong);
+  }
+  .entries :global(p) {
+    margin: 0.3rem 0 0;
+    color: var(--muted);
+  }
+  .entries :global(.win) {
+    color: #166534;
+    font-weight: 600;
+  }
+  .entries :global(.loss) {
+    color: #991b1b;
+    font-weight: 600;
+  }
+  .empty {
+    color: var(--muted);
+  }
+</style>

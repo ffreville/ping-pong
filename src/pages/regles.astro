@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const faq = [
+  { q: 'Le service touche le filet puis tombe bien chez l’adversaire.', a: 'Balle à remettre (« let ») : on rejoue le service, sans limite de nombre.' },
+  { q: 'Le service touche le filet puis tombe en dehors.', a: 'Point pour le relanceur.' },
+  { q: 'La balle touche l’arête (le bord supérieur) de la table.', a: 'La balle est bonne. Si elle touche le côté vertical de la table, sous l’arête, elle est faute.' },
+  { q: 'Je touche la table avec ma main libre pendant l’échange.', a: 'Point perdu. Tu peux toucher la table avec ton corps ou ta raquette, mais pas avec la main libre ni la faire bouger.' },
+  { q: 'La balle touche ma main qui tient la raquette.', a: 'Le coup est valable si la balle touche la main qui tient la raquette, en dessous du poignet.' },
+  { q: 'Je reprends la balle de volée, au-dessus de ma table.', a: 'Point perdu : la balle doit rebondir sur ta demi-table avant que tu la touches.' },
+  { q: 'L’adversaire sert alors que je ne suis pas prêt.', a: 'Balle à remettre, à condition de ne pas avoir essayé de la jouer.' },
+  { q: 'La balle casse pendant l’échange.', a: 'Balle à remettre avec une nouvelle balle.' },
+];
+---
+
+<Base title="Règles du jeu" description="Les règles essentielles du tennis de table : score, service, changement de côté, temps mort, double.">
+  <h1>Règles du jeu</h1>
+  <p class="lead">L'essentiel pour jouer un match en club sans hésiter. Pour arbitrer, utilise le <a href={url('outils/score/')}>compteur de score</a>.</p>
+
+  <div class="grid">
+    <section class="box">
+      <h2>🔢 Le score</h2>
+      <ul>
+        <li>Une manche se gagne à <strong>11 points</strong> avec <strong>2 points d'écart</strong>.</li>
+        <li>Un match se joue en <strong>3 manches gagnantes</strong> (au meilleur des 5) en championnat, parfois en 2 ou 4.</li>
+        <li>Chaque joueur sert <strong>2 points de suite</strong> ; à <strong>10-10</strong>, le service change à chaque point.</li>
+        <li>Celui qui a servi en premier dans une manche reçoit en premier dans la suivante.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>🏓 Le service</h2>
+      <ul>
+        <li>La balle repose dans la <strong>paume ouverte et immobile</strong> de la main libre.</li>
+        <li>Tu la lances <strong>verticalement</strong>, à au moins <strong>16 cm</strong>, sans effet, et tu la frappes quand elle redescend.</li>
+        <li>La balle reste <strong>derrière ta ligne de fond</strong> et <strong>au-dessus du niveau de la table</strong>.</li>
+        <li>Elle reste <strong>visible</strong> pour le relanceur : ton bras libre se retire dès le lancer.</li>
+        <li>La balle rebondit d'abord chez toi, puis chez l'adversaire.</li>
+      </ul>
+      <p class="more"><a href={url('services/')}>Voir les services →</a></p>
+    </section>
+
+    <section class="box">
+      <h2>↔️ Changer de côté</h2>
+      <ul>
+        <li>Après <strong>chaque manche</strong>.</li>
+        <li>Dans la <strong>dernière manche possible</strong> (la 5ᵉ sur 5), dès qu'un joueur atteint <strong>5 points</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>⏸ Pauses et temps mort</h2>
+      <ul>
+        <li>Jusqu'à <strong>1 minute de pause</strong> entre deux manches.</li>
+        <li>Chaque joueur (ou paire) a droit à <strong>un temps mort d'1 minute</strong> par match.</li>
+        <li>Tu peux t'essuyer tous les 6 points, et au changement de côté de la dernière manche.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>👥 Le double</h2>
+      <ul>
+        <li>Le service se fait <strong>en diagonale</strong>, de la demi-table droite du serveur vers la demi-table droite du relanceur.</li>
+        <li>Les partenaires frappent la balle <strong>chacun leur tour</strong>, quelle que soit la place de la balle.</li>
+        <li>L'ordre de service tourne : A sert à X, X sert à B, B sert à Y, Y sert à A.</li>
+      </ul>
+    </section>
+
+    <section class="box">
+      <h2>⏱ La règle d'accélération</h2>
+      <p>
+        Si une manche dure plus de <strong>10 minutes</strong> (sauf si les deux joueurs ont déjà au moins 9 points), l'arbitre applique la règle
+        d'accélération : le service change à chaque point, et le relanceur gagne le point s'il renvoie <strong>13 fois</strong> la balle. Elle reste
+        ensuite en place jusqu'à la fin du match.
+      </p>
+    </section>
+  </div>
+
+  <section class="faq">
+    <h2>Les cas qu'on se pose souvent</h2>
+    {
+      faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))
+    }
+  </section>
+
+  <p class="note">Résumé simplifié des règles du tennis de table. En compétition officielle, c'est le règlement de la fédération qui s'applique.</p>
+</Base>
+
+<style>
+  .lead {
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+  .box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.2rem 1.1rem 0.6rem;
+  }
+  .box h2 {
+    font-size: 1.1rem;
+  }
+  .box li {
+    margin-bottom: 0.3rem;
+  }
+  .more {
+    margin: 0;
+  }
+  .faq {
+    margin-top: 2rem;
+    max-width: 75ch;
+  }
+  .faq details {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .faq summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .faq p {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+  }
+  .note {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>

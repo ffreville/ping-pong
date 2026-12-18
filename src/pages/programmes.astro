@@ -1,0 +1,324 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const exercices = await getCollection('exercices');
+const byId = new Map(exercices.map((e) => [e.id, e.data]));
+
+type Session = { title: string; ex: string[] };
+type Program = { id: string; title: string; goal: string; who: string; weeks: { focus: string; sessions: Session[] }[] };
+
+const programs: Program[] = [
+  {
+    id: 'service-remise',
+    title: 'Service et remise en 4 semaines',
+    goal: 'Gagner plus de points sur les trois premiers coups, là où se jouent la plupart des points en club.',
+    who: 'À deux, 2 séances par semaine, à partir de 500 points.',
+    weeks: [
+      {
+        focus: 'Des services réguliers et courts',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'service-deux-rebonds', 'service-cibles', 'remise-courte'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'service-meme-geste', 'lecture-effet', 'poussette-diagonale'] },
+        ],
+      },
+      {
+        focus: 'Lire l’effet et remettre juste',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'lecture-effet', 'remise-longue-coins', 'poussette-court-long'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'pendulaire-pioche-alterne', 'remise-courte', 'match-remise-imposee'] },
+        ],
+      },
+      {
+        focus: 'Préparer la 3ᵉ balle',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'service-troisieme-balle', 'ouverture-sur-coupe', 'service-replacement'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'service-long-coins', 'troisieme-balle-libre', 'match-troisieme-balle-double'] },
+        ],
+      },
+      {
+        focus: 'Tout assembler en match',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'services-variables-match', 'quatrieme-balle', 'fin-de-set'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'flip-poussette', 'troisieme-balle-libre', 'match-pas-de-faute-directe'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'regularite-jambes',
+    title: 'Régularité et jeu de jambes en 4 semaines',
+    goal: 'Tenir l’échange plus longtemps et arriver bien placé sur chaque balle.',
+    who: 'À deux, 2 séances par semaine. Un panier de balles aide pour la multiballe.',
+    weeks: [
+      {
+        focus: 'Des diagonales sans faute',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'diagonale-coup-droit', 'diagonale-revers', 'pas-chasses-vide'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'le-huit', 'deux-points-coup-droit', 'jeu-a-vide'] },
+        ],
+      },
+      {
+        focus: 'Se déplacer sur deux points',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'deux-points-coup-droit', 'multiballe-deplacement', 'falkenberg-vide'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'falkenberg', 'bloc-place', 'circuit-physique'] },
+        ],
+      },
+      {
+        focus: 'Varier le rythme',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'changement-rythme', 'topspin-sur-bloc', 'multiballe-topspin-cd'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'falkenberg', 'aleatoire-demi-table', 'placement-cibles'] },
+        ],
+      },
+      {
+        focus: 'De l’aléatoire, comme en match',
+        sessions: [
+          { title: 'Séance A', ex: ['echauffement-complet', 'aleatoire-demi-table', 'aleatoire-toute-table', 'circuit-physique'] },
+          { title: 'Séance B', ex: ['echauffement-complet', 'topspin-topspin', 'contre-initiative', 'match-une-zone'] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'solo',
+    title: 'Progresser seul en 3 semaines',
+    goal: 'Continuer à travailler service, geste et physique quand tu n’as pas de partenaire.',
+    who: 'Seul, 2 séances de 30 à 45 min par semaine, avec une table et des balles.',
+    weeks: [
+      {
+        focus: 'Le geste et les appuis',
+        sessions: [
+          { title: 'Séance A', ex: ['jeu-a-vide', 'pas-chasses-vide', 'service-deux-rebonds'] },
+          { title: 'Séance B', ex: ['jonglage-raquette', 'falkenberg-vide', 'service-cibles'] },
+        ],
+      },
+      {
+        focus: 'Des services variés',
+        sessions: [
+          { title: 'Séance A', ex: ['service-meme-geste', 'service-long-coins', 'circuit-physique'] },
+          { title: 'Séance B', ex: ['table-relevee', 'service-replacement', 'pas-chasses-vide'] },
+        ],
+      },
+      {
+        focus: 'Enchaîner',
+        sessions: [
+          { title: 'Séance A', ex: ['service-replacement', 'falkenberg-vide', 'circuit-physique'] },
+          { title: 'Séance B', ex: ['service-meme-geste', 'table-relevee', 'service-cibles'] },
+        ],
+      },
+    ],
+  },
+];
+
+for (const p of programs)
+  for (const w of p.weeks)
+    for (const s of w.sessions)
+      for (const id of s.ex) if (!byId.has(id)) throw new Error(`Programme ${p.id} : exercice inconnu ${id}`);
+
+const count = (p: Program) => p.weeks.reduce((a, w) => a + w.sessions.length, 0);
+---
+
+<Base title="Programmes" description="Programmes d'entraînement de tennis de table sur plusieurs semaines : service et remise, régularité, travail seul.">
+  <h1>Programmes</h1>
+  <p class="lead">
+    Un objectif, quelques semaines, des séances déjà prêtes. Coche chaque séance faite : ta progression est gardée dans ce navigateur. Si une séance
+    ne colle pas, le <a href={url('seance/')}>générateur de séance</a> en propose d'autres.
+  </p>
+
+  {
+    programs.map((p) => (
+      <section class="program" data-program={p.id} data-total={count(p)}>
+        <header>
+          <h2>{p.title}</h2>
+          <p class="goal">{p.goal}</p>
+          <p class="who">{p.who}</p>
+          <div class="progress">
+            <div class="bar"><span data-bar /></div>
+            <span data-count>0 / {count(p)} séances</span>
+          </div>
+        </header>
+        <details>
+          <summary>Voir les séances</summary>
+          <ol class="weeks">
+            {p.weeks.map((w, wi) => (
+              <li>
+                <h3>
+                  Semaine {wi + 1} · {w.focus}
+                </h3>
+                <div class="sessions">
+                  {w.sessions.map((s, si) => {
+                    const total = s.ex.reduce((a, id) => a + (byId.get(id)?.duration ?? 0), 0);
+                    return (
+                      <div class="session">
+                        <label class="done">
+                          <input type="checkbox" data-key={`${p.id}:${wi}:${si}`} />
+                          <strong>{s.title}</strong> <span class="min">≈ {total} min</span>
+                        </label>
+                        <ul>
+                          {s.ex.map((id) => (
+                            <li>
+                              <a href={url(`exercices/${id}/`)}>{byId.get(id)!.title}</a> <span class="min">{byId.get(id)!.duration} min</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <button type="button" class="reset" data-reset={p.id}>
+            Recommencer ce programme
+          </button>
+        </details>
+      </section>
+    ))
+  }
+</Base>
+
+<script>
+  const KEY = 'pingpong-programmes';
+  const load = (): Record<string, boolean> => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) ?? '{}') ?? {};
+    } catch {
+      return {};
+    }
+  };
+  const save = (v: Record<string, boolean>) => localStorage.setItem(KEY, JSON.stringify(v));
+
+  function render() {
+    const state = load();
+    document.querySelectorAll<HTMLElement>('[data-program]').forEach((sec) => {
+      const boxes = [...sec.querySelectorAll<HTMLInputElement>('[data-key]')];
+      boxes.forEach((b) => (b.checked = !!state[b.dataset.key!]));
+      const done = boxes.filter((b) => b.checked).length;
+      const total = Number(sec.dataset.total);
+      sec.querySelector<HTMLElement>('[data-bar]')!.style.width = `${(100 * done) / total}%`;
+      sec.querySelector<HTMLElement>('[data-count]')!.textContent =
+        done === total ? `Programme terminé : ${total} séances 🎉` : `${done} / ${total} séances`;
+      if (done > 0 && done < total) sec.querySelector('details')!.open = true;
+    });
+  }
+  document.addEventListener('change', (ev) => {
+    const box = (ev.target as HTMLElement).closest<HTMLInputElement>('[data-key]');
+    if (!box) return;
+    const state = load();
+    if (box.checked) state[box.dataset.key!] = true;
+    else delete state[box.dataset.key!];
+    save(state);
+    render();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (!confirm('Décocher toutes les séances de ce programme ?')) return;
+      const state = load();
+      for (const k of Object.keys(state)) if (k.startsWith(`${btn.dataset.reset}:`)) delete state[k];
+      save(state);
+      render();
+    }),
+  );
+  render();
+</script>
+
+<style>
+  .lead {
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .program {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.3rem 1.2rem 1rem;
+    margin: 1rem 0;
+  }
+  .program h2 {
+    margin-bottom: 0.2rem;
+  }
+  .goal {
+    margin: 0.2rem 0;
+  }
+  .who {
+    margin: 0 0 0.6rem;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .bar {
+    flex: 1;
+    max-width: 320px;
+    height: 8px;
+    background: var(--floor);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 0.8rem;
+  }
+  .weeks {
+    list-style: none;
+    padding: 0;
+  }
+  .weeks h3 {
+    font-size: 1rem;
+    margin: 1rem 0 0.4rem;
+  }
+  .sessions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.7rem;
+  }
+  .session {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.5rem 0.8rem;
+  }
+  .session:has(input:checked) {
+    background: #f0fdf4;
+    border-color: #86efac;
+  }
+  .done {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+  }
+  .done input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--accent);
+  }
+  .session ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.6rem;
+    font-size: 0.93rem;
+  }
+  .min {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .reset {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+  }
+</style>

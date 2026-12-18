@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ServeAnimation from '../../components/ServeAnimation.astro';
+import FavButton from '../../components/FavButton.astro';
 import { EFFECTS, LENGTHS, LEVELS, SIDES } from '../../lib/labels';
 import { url } from '../../lib/url';
 
@@ -30,6 +31,7 @@ const exercices = (await getCollection('exercices')).filter((e) => e.data.servic
     </div>
     <p class="summary">{d.summary}</p>
     <p class="goal"><strong>Objectif :</strong> {d.goal}</p>
+    <FavButton id={entry.id} kind="service" title={d.title} href={url(`services/${entry.id}/`)} />
   </header>
 
   <ServeAnimation data={anim} title={d.title} />

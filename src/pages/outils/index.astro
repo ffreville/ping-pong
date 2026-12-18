@@ -7,12 +7,16 @@ const tools = [
   { href: url('outils/minuteur/'), icon: '⏱', title: 'Minuteur d’entraînement', text: 'Effort, repos et séries avec des bips : idéal pour les exercices et la multiballe.' },
   { href: url('seance/'), icon: '🎲', title: 'Générateur de séance', text: 'Une séance complète selon le nombre de joueurs, la durée et le matériel.' },
   { href: url('remises/'), icon: '🎯', title: 'Assistant de remise', text: 'Décris le service reçu, il te dit quelle remise jouer et comment.' },
+  { href: url('carnet/'), icon: '📓', title: 'Carnet d’entraînement', text: 'Note tes séances et tes matchs, vois ce que tu travailles vraiment.' },
+  { href: url('programmes/'), icon: '📅', title: 'Programmes', text: 'Des séances prêtes sur plusieurs semaines, avec ta progression.' },
+  { href: url('favoris/'), icon: '★', title: 'Mes favoris', text: 'Les exercices et services que tu as gardés.' },
+  { href: url('regles/'), icon: '📖', title: 'Règles du jeu', text: 'Score, service, changement de côté, double : l’essentiel pour un match.' },
 ];
 ---
 
 <Base title="Outils" description="Outils pour l'entraînement de tennis de table : compteur de score, minuteur, générateur de séance.">
   <h1>Outils</h1>
-  <p class="lead">À ouvrir sur ton téléphone pendant l'entraînement.</p>
+  <p class="lead">À ouvrir sur ton téléphone pendant l'entraînement. Ajoute le site à ton écran d'accueil : il marche aussi sans réseau, une fois les pages visitées.</p>
   <div class="grid">
     {
       tools.map((t) => (
