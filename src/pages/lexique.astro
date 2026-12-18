@@ -1,0 +1,136 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+type Term = { term: string; def: string; link?: { href: string; label: string } };
+const terms: Term[] = [
+  { term: '3ᵉ balle', def: 'Le coup du serveur juste après la remise adverse. Un bon service prépare une 3ᵉ balle facile à attaquer.', link: { href: url('exercices/?theme=troisieme-balle'), label: 'Exercices de 3ᵉ balle' } },
+  { term: '4ᵉ balle', def: 'Le coup du relanceur après la 3ᵉ balle du serveur : souvent un bloc ou une contre-attaque.' },
+  { term: 'Bloc', def: 'Coup défensif près de la table : raquette fermée, geste très court, on renvoie la vitesse d’un topspin adverse.', link: { href: url('exercices/?theme=bloc'), label: 'Exercices de bloc' } },
+  { term: 'Bois', def: 'La partie en bois de la raquette, sans les revêtements. Plus il est rigide, plus il est rapide.' },
+  { term: 'Classement', def: 'En France, le nombre de points d’un joueur. 500 points est le classement de départ ; il évolue selon les matchs gagnés et perdus.' },
+  { term: 'Contre-initiative', def: 'Reprendre l’attaque après avoir été mis en défense, par exemple contre-topspin sur un topspin adverse.' },
+  { term: 'Coup droit', def: 'Coup joué du côté de la main qui tient la raquette (à droite pour un droitier), avec la face coup droit.' },
+  { term: 'Coupé (rétro)', def: 'Effet où la balle tourne vers l’arrière. Elle ralentit après le rebond et tombe quand on la touche avec une raquette neutre.' },
+  { term: 'Diagonale', def: 'Trajectoire d’un coin de la table au coin opposé. C’est la plus longue, donc la plus sûre.' },
+  { term: 'Échange régulier', def: 'Exercice où les deux joueurs savent à l’avance où va la balle. Idéal pour travailler un geste.' },
+  { term: 'Faux effet', def: 'Service qui imite un geste à effet mais qui part presque sans rotation, pour tromper l’adversaire.', link: { href: url('services/faux-effet-pendulaire/'), label: 'Fiche service' } },
+  { term: 'Flip', def: 'Petit coup d’attaque au-dessus de la table sur une balle courte, joué avec le poignet.', link: { href: url('exercices/?theme=flip'), label: 'Exercices de flip' } },
+  { term: 'Jeu de jambes', def: 'Les déplacements pour être bien placé avant chaque coup : pas chassés, pivot, replacement.' },
+  { term: 'Latéral', def: 'Effet où la balle tourne autour d’un axe vertical : elle dévie vers un côté après le rebond et au contact de la raquette adverse.' },
+  { term: 'Lifté (topspin)', def: 'Effet où la balle tourne vers l’avant. Elle plonge sur la table et accélère après le rebond.' },
+  { term: 'Ligne', def: 'Trajectoire parallèle au bord de la table. Plus courte que la diagonale, elle surprend souvent.' },
+  { term: 'Multiballe', def: 'Entraînement où un partenaire distribue des balles à la suite avec un panier, sans échange.', link: { href: url('exercices/?materiel=panier'), label: 'Exercices au panier' } },
+  { term: 'Ouverture', def: 'Le premier topspin sur une balle coupée (souvent une poussette).', link: { href: url('exercices/ouverture-sur-coupe/'), label: 'Exercice' } },
+  { term: 'Pendulaire', def: 'Le service coup droit le plus joué : la raquette traverse de la droite vers la gauche, comme un pendule.', link: { href: url('services/pendulaire-lateral-coupe/'), label: 'Fiche service' } },
+  { term: 'Pioche', def: 'Service coup droit en crochet, de haut en bas et de la gauche vers la droite, avec un effet latéral rentrant.', link: { href: url('services/pioche-lateral-coupe/'), label: 'Fiche service' } },
+  { term: 'Pivot', def: 'Déplacement pour jouer un coup droit depuis le coin revers.' },
+  { term: 'Position prête', def: 'Pieds écartés un peu plus que les épaules, genoux fléchis, poids sur l’avant des pieds, raquette devant soi.' },
+  { term: 'Poussette', def: 'Coup de remise sur balle coupée : la raquette ouverte passe sous la balle pour la renvoyer basse et coupée.', link: { href: url('exercices/?theme=poussette'), label: 'Exercices de poussette' } },
+  { term: 'Prise', def: 'La façon de tenir la raquette. La prise classique (orthodoxe) tient le manche avec trois doigts, le pouce et l’index sur les faces.' },
+  { term: 'Remise', def: 'Le retour du service adverse.', link: { href: url('remises/'), label: 'Retours de service' } },
+  { term: 'Rentrant', def: 'Effet latéral qui tourne dans le sens inverse des aiguilles d’une montre vu de dessus (pour un droitier : pioche, revers, pendulaire inversé).' },
+  { term: 'Revers', def: 'Coup joué du côté opposé à la main qui tient la raquette, avec la face revers.' },
+  { term: 'Revêtement', def: 'Le caoutchouc collé sur chaque face du bois. Il donne l’adhérence (l’effet) et une partie de la vitesse.' },
+  { term: 'Smash', def: 'Frappe forte sur une balle haute pour finir le point.' },
+  { term: 'Sortant', def: 'Effet latéral qui tourne dans le sens des aiguilles d’une montre vu de dessus (pour un droitier : le pendulaire).' },
+  { term: 'Topspin', def: 'Coup d’attaque qui donne un effet lifté : la raquette brosse la balle de bas en haut et vers l’avant.', link: { href: url('exercices/?theme=topspin'), label: 'Exercices de topspin' } },
+  { term: 'Transfert du poids', def: 'Passage du poids du corps de la jambe arrière vers la jambe avant pendant le coup : il donne de la puissance.' },
+];
+const sorted = [...terms].sort((a, b) => a.term.localeCompare(b.term, 'fr', { numeric: true }));
+const slug = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+---
+
+<Base title="Lexique" description="Les mots du tennis de table expliqués simplement : coupé, lifté, poussette, flip, pivot…">
+  <h1>Lexique</h1>
+  <p class="lead">Les mots qu'on entend à l'entraînement, expliqués simplement.</p>
+  <input class="search" type="search" placeholder="Chercher un mot…" data-search aria-label="Chercher un mot" />
+
+  <dl class="terms" data-terms>
+    {
+      sorted.map((t) => (
+        <div class="term" id={slug(t.term)} data-text={`${t.term} ${t.def}`.toLowerCase()}>
+          <dt>{t.term}</dt>
+          <dd>
+            {t.def}
+            {t.link && (
+              <>
+                {' '}
+                <a href={t.link.href}>{t.link.label} →</a>
+              </>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="empty" data-empty hidden>Aucun mot trouvé.</p>
+</Base>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-search]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-terms] .term')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  input.addEventListener('input', () => {
+    const q = norm(input.value.trim());
+    let n = 0;
+    for (const it of items) {
+      const ok = !q || norm(it.dataset.text ?? '').includes(q);
+      it.hidden = !ok;
+      if (ok) n++;
+    }
+    empty.hidden = n > 0;
+  });
+</script>
+
+<style>
+  .lead {
+    color: var(--muted);
+  }
+  .search {
+    width: 100%;
+    max-width: 420px;
+    font: inherit;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .terms {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0.8rem;
+    margin: 0;
+  }
+  .term {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.7rem 1rem;
+  }
+  .term[hidden] {
+    display: none;
+  }
+  .term:target {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .empty {
+    color: var(--muted);
+  }
+</style>

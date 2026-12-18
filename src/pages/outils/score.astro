@@ -1,0 +1,301 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+---
+
+<Base title="Compteur de score" description="Compteur de score de tennis de table : manches en 11 points, changement de service automatique.">
+  <p class="crumbs"><a href={url('outils/')}>← Outils</a></p>
+  <h1>Compteur de score</h1>
+  <p class="lead">Touche la moitié du joueur qui gagne le point. Le service change tout seul : tous les 2 points, puis à chaque point à partir de 10-10.</p>
+
+  <div class="setup" data-setup>
+    <label>Joueur 1 <input data-name="0" value="Joueur 1" maxlength="20" /></label>
+    <label>Joueur 2 <input data-name="1" value="Joueur 2" maxlength="20" /></label>
+    <label>
+      Match en
+      <select data-best>
+        <option value="1">1 manche</option>
+        <option value="3" selected>2 manches gagnantes (au meilleur des 3)</option>
+        <option value="5">3 manches gagnantes (au meilleur des 5)</option>
+        <option value="7">4 manches gagnantes (au meilleur des 7)</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="board" data-board>
+    {
+      [0, 1].map((i) => (
+        <button type="button" class="side" data-side={i} aria-label={`Point pour le joueur ${i + 1}`}>
+          <span class="name" data-label={i}>Joueur {i + 1}</span>
+          <span class="serve" data-serve={i} hidden>
+            🏓 Au service
+          </span>
+          <span class="points" data-points={i}>0</span>
+          <span class="sets">
+            Manches : <strong data-sets={i}>0</strong>
+          </span>
+        </button>
+      ))
+    }
+  </div>
+
+  <p class="status" data-status aria-live="polite"></p>
+
+  <div class="actions">
+    <button type="button" data-undo>↶ Annuler le dernier point</button>
+    <button type="button" data-swap>⇄ Changer de côté</button>
+    <button type="button" data-first>Changer le premier serveur</button>
+    <button type="button" class="primary" data-next hidden>Manche suivante</button>
+    <button type="button" data-reset>Nouveau match</button>
+  </div>
+
+  <details class="rules">
+    <summary>Rappel des règles de score</summary>
+    <ul>
+      <li>Une manche se gagne à <strong>11 points</strong>, avec <strong>2 points d'écart</strong> (12-10, 13-11…).</li>
+      <li>Chaque joueur sert <strong>2 fois de suite</strong>. À <strong>10-10</strong>, le service change à chaque point.</li>
+      <li>Celui qui a servi en premier dans une manche reçoit en premier dans la manche suivante.</li>
+      <li>On change de côté à chaque manche, et dans la dernière manche possible quand un joueur atteint 5 points.</li>
+    </ul>
+  </details>
+</Base>
+
+<script>
+  type State = {
+    names: [string, string];
+    best: number;
+    points: [number, number];
+    sets: [number, number];
+    /** Joueur qui sert en premier dans la manche 1. */
+    first: 0 | 1;
+    swapped: boolean;
+    history: { points: [number, number]; sets: [number, number] }[];
+    gameOver: boolean;
+  };
+  const KEY = 'pingpong-score';
+  const fresh = (): State => ({
+    names: ['Joueur 1', 'Joueur 2'],
+    best: 3,
+    points: [0, 0],
+    sets: [0, 0],
+    first: 0,
+    swapped: false,
+    history: [],
+    gameOver: false,
+  });
+  let s: State;
+  try {
+    s = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+  } catch {
+    s = fresh();
+  }
+
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+  const board = $<HTMLElement>('[data-board]');
+  const status = $<HTMLElement>('[data-status]');
+  const nextBtn = $<HTMLButtonElement>('[data-next]');
+  const bestSel = $<HTMLSelectElement>('[data-best]');
+  const nameInputs = [...document.querySelectorAll<HTMLInputElement>('[data-name]')];
+
+  const toWin = () => Math.floor(s.best / 2) + 1;
+  const gameIndex = () => s.sets[0] + s.sets[1];
+  const gameWinner = (p: [number, number]): 0 | 1 | null =>
+    p[0] >= 11 && p[0] - p[1] >= 2 ? 0 : p[1] >= 11 && p[1] - p[0] >= 2 ? 1 : null;
+  const matchWinner = (): 0 | 1 | null => (s.sets[0] >= toWin() ? 0 : s.sets[1] >= toWin() ? 1 : null);
+
+  /** Serveur actuel : alterne tous les 2 points, puis à chaque point à 10-10. */
+  function server(): 0 | 1 {
+    const starter = ((s.first + gameIndex()) % 2) as 0 | 1;
+    const p = s.points[0] + s.points[1];
+    const turns = p < 20 ? Math.floor(p / 2) : p - 10;
+    return ((starter + turns) % 2) as 0 | 1;
+  }
+
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  }
+
+  function render() {
+    board.classList.toggle('swapped', s.swapped);
+    bestSel.value = String(s.best);
+    nameInputs.forEach((inp, i) => {
+      if (document.activeElement !== inp) inp.value = s.names[i]!;
+    });
+    const srv = server();
+    for (const i of [0, 1] as const) {
+      $(`[data-label="${i}"]`).textContent = s.names[i];
+      $(`[data-points="${i}"]`).textContent = String(s.points[i]);
+      $(`[data-sets="${i}"]`).textContent = String(s.sets[i]);
+      ($(`[data-serve="${i}"]`) as HTMLElement).hidden = s.gameOver || matchWinner() !== null || srv !== i;
+    }
+    const mw = matchWinner();
+    const gw = gameWinner(s.points);
+    nextBtn.hidden = !(s.gameOver && mw === null);
+    if (mw !== null) status.textContent = `🏆 ${s.names[mw]} gagne le match ${s.sets[mw]}-${s.sets[1 - mw]} !`;
+    else if (s.gameOver && gw !== null) status.textContent = `Manche pour ${s.names[gw]}. Changez de côté, puis « Manche suivante ».`;
+    else if (s.points[0] >= 10 && s.points[1] >= 10) status.textContent = 'Égalité après 10-10 : le service change à chaque point.';
+    else status.textContent = `Manche ${gameIndex() + 1} · ${s.names[srv]} sert.`;
+    save();
+  }
+
+  board.addEventListener('click', (ev) => {
+    const side = (ev.target as HTMLElement).closest<HTMLElement>('[data-side]');
+    if (!side || s.gameOver || matchWinner() !== null) return;
+    const i = Number(side.dataset.side) as 0 | 1;
+    s.history.push({ points: [...s.points], sets: [...s.sets] });
+    s.points[i]++;
+    const gw = gameWinner(s.points);
+    if (gw !== null) {
+      s.sets[gw]++;
+      s.gameOver = true;
+    }
+    // petite vibration de confirmation, seulement après un vrai toucher
+    if (ev.isTrusted && navigator.vibrate) navigator.vibrate(30);
+    render();
+  });
+
+  $('[data-undo]').addEventListener('click', () => {
+    const last = s.history.pop();
+    if (!last) return;
+    s.points = last.points;
+    s.sets = last.sets;
+    s.gameOver = false;
+    render();
+  });
+  nextBtn.addEventListener('click', () => {
+    s.points = [0, 0];
+    s.gameOver = false;
+    s.history = [];
+    s.swapped = !s.swapped;
+    render();
+  });
+  $('[data-swap]').addEventListener('click', () => {
+    s.swapped = !s.swapped;
+    render();
+  });
+  $('[data-first]').addEventListener('click', () => {
+    s.first = (1 - s.first) as 0 | 1;
+    render();
+  });
+  $('[data-reset]').addEventListener('click', () => {
+    if (!confirm('Commencer un nouveau match ? Le score actuel sera effacé.')) return;
+    const names = s.names;
+    const best = s.best;
+    s = { ...fresh(), names, best };
+    render();
+  });
+  bestSel.addEventListener('change', () => {
+    s.best = Number(bestSel.value);
+    render();
+  });
+  nameInputs.forEach((inp, i) =>
+    inp.addEventListener('input', () => {
+      s.names[i] = inp.value.trim() || `Joueur ${i + 1}`;
+      render();
+    }),
+  );
+  render();
+</script>
+
+<style>
+  .crumbs {
+    margin: 0 0 0.5rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .lead {
+    color: var(--muted);
+    max-width: 65ch;
+  }
+  .setup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.2rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  .setup input,
+  .setup select {
+    font: inherit;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-left: 0.3rem;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .board.swapped .side[data-side='0'] {
+    order: 2;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 16rem;
+    border-radius: var(--radius);
+    padding: 1rem;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .side[data-side='0'] {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+  .side[data-side='1'] {
+    background: #fff7ed;
+    border-color: #fed7aa;
+  }
+  .side:active {
+    transform: scale(0.99);
+  }
+  .name {
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+  .serve {
+    font-size: 0.85rem;
+    background: var(--text);
+    color: #fff;
+    border-radius: 999px;
+    padding: 0.1rem 0.7rem;
+  }
+  .points {
+    font-size: clamp(5rem, 18vw, 9rem);
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    margin: auto 0;
+  }
+  .sets {
+    color: var(--muted);
+  }
+  .status {
+    text-align: center;
+    font-weight: 600;
+    min-height: 1.6em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .rules {
+    margin-top: 2rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.6rem 1rem;
+  }
+  .rules summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+</style>

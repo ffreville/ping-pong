@@ -1,0 +1,313 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const presets = [
+  { label: 'Exercice à deux', work: 120, rest: 30, rounds: 4 },
+  { label: 'Multiballe', work: 45, rest: 45, rounds: 6 },
+  { label: 'Jeu de jambes', work: 30, rest: 30, rounds: 6 },
+  { label: 'Physique', work: 30, rest: 15, rounds: 8 },
+];
+---
+
+<Base title="Minuteur d'entraînement" description="Minuteur d'intervalles pour les exercices de tennis de table : temps d'effort, repos et séries.">
+  <p class="crumbs"><a href={url('outils/')}>← Outils</a></p>
+  <h1>Minuteur d'entraînement</h1>
+  <p class="lead">Règle le temps d'effort, le temps de repos et le nombre de séries. Un bip annonce chaque changement : pas besoin de regarder l'écran.</p>
+
+  <div class="presets">
+    {
+      presets.map((p) => (
+        <button type="button" data-preset={JSON.stringify(p)}>
+          {p.label} <small>{p.work}s / {p.rest}s × {p.rounds}</small>
+        </button>
+      ))
+    }
+  </div>
+
+  <form class="settings" data-settings onsubmit="return false">
+    <label>Effort (s) <input type="number" name="work" min="5" max="900" step="5" value="120" /></label>
+    <label>Repos (s) <input type="number" name="rest" min="0" max="600" step="5" value="30" /></label>
+    <label>Séries <input type="number" name="rounds" min="1" max="30" value="4" /></label>
+  </form>
+
+  <div class="clock" data-clock data-phase="idle">
+    <p class="phase" data-phase-label>Prêt</p>
+    <p class="time" data-time>2:00</p>
+    <p class="round" data-round>Série 1 / 4</p>
+    <div class="bar"><span data-bar></span></div>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="primary" data-start>▶ Démarrer</button>
+    <button type="button" data-skip>Passer ⏭</button>
+    <button type="button" data-stop>Réinitialiser</button>
+  </div>
+  <p class="note">L'écran reste allumé pendant le minuteur si ton navigateur le permet.</p>
+</Base>
+
+<script>
+  const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+  const form = $<HTMLFormElement>('[data-settings]');
+  const clock = $<HTMLElement>('[data-clock]');
+  const timeEl = $<HTMLElement>('[data-time]');
+  const phaseEl = $<HTMLElement>('[data-phase-label]');
+  const roundEl = $<HTMLElement>('[data-round]');
+  const bar = $<HTMLElement>('[data-bar]');
+  const startBtn = $<HTMLButtonElement>('[data-start]');
+
+  type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'done';
+  let phase: Phase = 'idle';
+  let round = 1;
+  let endAt = 0;
+  let remainingMs = 0;
+  let total = 0;
+  let paused = false;
+  let timer = 0;
+  let audio: AudioContext | null = null;
+  let lock: { release: () => Promise<void> } | null = null;
+
+  const val = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).value) || 0;
+  const cfg = () => ({ work: Math.max(5, val('work')), rest: Math.max(0, val('rest')), rounds: Math.max(1, val('rounds')) });
+  const fmt = (ms: number) => {
+    const s = Math.ceil(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  function beep(freq = 880, dur = 0.15, times = 1) {
+    try {
+      audio ??= new AudioContext();
+      for (let i = 0; i < times; i++) {
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.frequency.value = freq;
+        o.connect(g).connect(audio.destination);
+        const t0 = audio.currentTime + i * (dur + 0.08);
+        g.gain.setValueAtTime(0.3, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.start(t0);
+        o.stop(t0 + dur);
+      }
+    } catch {
+      /* son indisponible */
+    }
+  }
+
+  const labels: Record<Phase, string> = { idle: 'Prêt', prep: 'Prépare-toi', work: 'Effort', rest: 'Repos', done: 'Terminé !' };
+
+  function enter(p: Phase) {
+    phase = p;
+    const c = cfg();
+    total = (p === 'prep' ? 5 : p === 'work' ? c.work : p === 'rest' ? c.rest : 0) * 1000;
+    endAt = performance.now() + total;
+    remainingMs = total;
+    clock.dataset.phase = p;
+    phaseEl.textContent = labels[p];
+    if (p === 'work') beep(1046, 0.3);
+    if (p === 'rest') beep(523, 0.25, 2);
+    if (p === 'done') {
+      beep(784, 0.2, 3);
+      stopLoop();
+    }
+    draw();
+  }
+
+  function next() {
+    const c = cfg();
+    if (phase === 'prep') enter('work');
+    else if (phase === 'work') {
+      if (round >= c.rounds) enter('done');
+      else if (c.rest > 0) enter('rest');
+      else {
+        round++;
+        enter('work');
+      }
+    } else if (phase === 'rest') {
+      round++;
+      enter('work');
+    }
+  }
+
+  function draw() {
+    const c = cfg();
+    if (phase === 'idle') {
+      timeEl.textContent = fmt(c.work * 1000);
+      bar.style.width = '0%';
+    } else if (phase === 'done') {
+      timeEl.textContent = '0:00';
+      bar.style.width = '100%';
+    } else {
+      timeEl.textContent = fmt(remainingMs);
+      bar.style.width = `${total ? (1 - remainingMs / total) * 100 : 100}%`;
+    }
+    roundEl.textContent = `Série ${Math.min(round, c.rounds)} / ${c.rounds}`;
+    startBtn.textContent = phase === 'idle' || phase === 'done' ? '▶ Démarrer' : paused ? '▶ Reprendre' : '⏸ Pause';
+  }
+
+  let lastSecond = -1;
+  function tick() {
+    if (!paused) {
+      remainingMs = Math.max(0, endAt - performance.now());
+      const sec = Math.ceil(remainingMs / 1000);
+      if (sec !== lastSecond && sec > 0 && sec <= 3 && phase !== 'prep') beep(660, 0.08);
+      lastSecond = sec;
+      if (remainingMs <= 0) next();
+      draw();
+    }
+  }
+
+  async function keepAwake() {
+    try {
+      const wl = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+      if (wl) lock = await wl.request('screen');
+    } catch {
+      /* pas de verrou d'écran */
+    }
+  }
+  function stopLoop() {
+    clearInterval(timer);
+    timer = 0;
+    lock?.release().catch(() => {});
+    lock = null;
+  }
+
+  startBtn.addEventListener('click', () => {
+    audio ??= new AudioContext();
+    if (phase === 'idle' || phase === 'done') {
+      round = 1;
+      paused = false;
+      enter('prep');
+      timer = window.setInterval(tick, 100);
+      keepAwake();
+    } else if (paused) {
+      paused = false;
+      endAt = performance.now() + remainingMs;
+    } else {
+      paused = true;
+    }
+    draw();
+  });
+  $('[data-skip]').addEventListener('click', () => {
+    if (phase !== 'idle' && phase !== 'done') {
+      endAt = performance.now() + remainingMs;
+      next();
+    }
+  });
+  $('[data-stop]').addEventListener('click', () => {
+    stopLoop();
+    phase = 'idle';
+    round = 1;
+    paused = false;
+    clock.dataset.phase = 'idle';
+    phaseEl.textContent = labels.idle;
+    draw();
+  });
+  form.addEventListener('input', draw);
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const p = JSON.parse(b.dataset.preset!);
+      for (const k of ['work', 'rest', 'rounds']) (form.elements.namedItem(k) as HTMLInputElement).value = String(p[k]);
+      draw();
+    }),
+  );
+  draw();
+</script>
+
+<style>
+  .crumbs {
+    margin: 0 0 0.5rem;
+  }
+  .crumbs a {
+    text-decoration: none;
+  }
+  .lead {
+    color: var(--muted);
+    max-width: 65ch;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .presets small {
+    color: var(--muted);
+  }
+  .settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.5rem;
+    margin: 1rem 0;
+  }
+  .settings input {
+    font: inherit;
+    width: 5.5rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-left: 0.3rem;
+  }
+  .clock {
+    text-align: center;
+    border-radius: var(--radius);
+    padding: 1.5rem 1rem;
+    background: var(--surface);
+    border: 2px solid var(--line);
+    transition: background 0.3s;
+  }
+  .clock[data-phase='work'] {
+    background: #dcfce7;
+    border-color: #86efac;
+  }
+  .clock[data-phase='rest'] {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+  }
+  .clock[data-phase='prep'] {
+    background: #fef9c3;
+    border-color: #fde047;
+  }
+  .clock[data-phase='done'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .clock p {
+    margin: 0;
+  }
+  .phase {
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .time {
+    font-size: clamp(4.5rem, 20vw, 8rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .round {
+    color: var(--muted);
+  }
+  .bar {
+    height: 8px;
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 999px;
+    margin-top: 1rem;
+    overflow: hidden;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--text);
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 1rem;
+  }
+  .note {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>

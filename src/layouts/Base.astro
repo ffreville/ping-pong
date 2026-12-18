@@ -11,9 +11,11 @@ const { title, description = 'Fiches et animations pour progresser au tennis de 
 const path = Astro.url.pathname;
 const nav = [
   { href: url('services/'), label: 'Services', ready: true },
-  { href: '#', label: 'Retours de service', ready: false },
+  { href: url('remises/'), label: 'Remises', ready: true },
   { href: url('exercices/'), label: 'Exercices', ready: true },
-  { href: '#', label: 'Matériel', ready: false },
+  { href: url('seance/'), label: 'Séance', ready: true },
+  { href: url('outils/'), label: 'Outils', ready: true },
+  { href: url('lexique/'), label: 'Lexique', ready: true },
 ];
 ---
 
@@ -52,6 +54,7 @@ const nav = [
     </main>
     <footer class="container">
       <p>Fiches d'entraînement pour joueurs droitiers de club. Les animations sont des schémas : elles montrent la trajectoire et l'effet, pas une reproduction exacte du geste.</p>
+      <p class="links"><a href={url('outils/score/')}>Compteur de score</a> · <a href={url('outils/minuteur/')}>Minuteur</a> · <a href={url('lexique/')}>Lexique</a></p>
     </footer>
   </body>
 </html>
@@ -96,6 +99,9 @@ const nav = [
   main {
     padding-top: 1.5rem;
     padding-bottom: 3rem;
+  }
+  footer .links a {
+    color: var(--muted);
   }
   footer {
     color: var(--muted);

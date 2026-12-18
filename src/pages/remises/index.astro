@@ -1,0 +1,323 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const services = await getCollection('services');
+const title = (id: string) => services.find((s) => s.id === id)?.data.title ?? id;
+
+/** Comment remettre chacun des services du site. */
+const perService = [
+  {
+    id: 'revers-coupe-court',
+    read: 'Raquette qui descend sous la balle, balle courte et lente.',
+    answer: 'Poussette courte, ou poussette longue rapide dans un coin. Raquette bien ouverte.',
+  },
+  {
+    id: 'coup-droit-coupe-court',
+    read: 'Même lecture que le revers coupé : geste vers le bas et vers l’avant.',
+    answer: 'Poussette courte ou longue. Ouvre beaucoup la raquette : c’est très coupé.',
+  },
+  {
+    id: 'pendulaire-lateral-coupe',
+    read: 'Raquette qui traverse de la droite vers la gauche (vue du serveur) en descendant.',
+    answer: 'Poussette en ouvrant la raquette et en l’orientant vers ta gauche, sinon la balle part à droite.',
+  },
+  {
+    id: 'pioche-lateral-coupe',
+    read: 'Raquette qui descend de haut en bas et de la gauche vers la droite.',
+    answer: 'Poussette en ouvrant la raquette et en l’orientant vers ta droite, sinon la balle part à gauche.',
+  },
+  {
+    id: 'faux-effet-pendulaire',
+    read: 'Même geste que le pendulaire, mais la balle avance vite et rebondit plus haut.',
+    answer: 'Raquette presque verticale. Si la balle est un peu haute : flip ou poussette agressive.',
+  },
+  {
+    id: 'long-rapide-coup-droit',
+    read: 'Geste vers l’avant, balle rapide qui file vers ton coin revers.',
+    answer: 'Recule d’un petit pas, puis topspin ou bloc raquette fermée. Ne pousse pas.',
+  },
+];
+---
+
+<Base title="Retours de service" description="Lire l'effet du service adverse et choisir sa remise au tennis de table.">
+  <h1>Retours de service</h1>
+  <p class="lead">
+    La remise est le deuxième coup le plus important après le service. Lire l'effet, choisir l'angle de raquette et placer la balle : voici comment
+    s'y prendre, et un assistant pour savoir quoi faire sur chaque type de service.
+  </p>
+
+  <section class="cards3">
+    <article>
+      <h2>1. Regarde la raquette, pas la balle</h2>
+      <p>
+        Au moment du contact, la <strong>direction de la raquette</strong> te donne l'effet : vers le bas = coupé, vers le haut ou l'avant = lifté ou
+        sans effet, sur le côté = latéral. Le reste (gestes avant et après) sert souvent à tromper.
+      </p>
+    </article>
+    <article>
+      <h2>2. Juge la longueur</h2>
+      <p>
+        Une balle qui rebondirait deux fois sur ta table est <strong>courte</strong> : tu avances sous la table et tu la remets en poussette ou en flip.
+        Une balle qui sort de la table est <strong>longue</strong> : tu peux l'attaquer.
+      </p>
+    </article>
+    <article>
+      <h2>3. Adapte l'angle de raquette</h2>
+      <p>
+        Plus il y a de coupé, plus tu <strong>ouvres</strong> la raquette (face vers le plafond). Plus il y a de lift, plus tu la <strong>fermes</strong>.
+        Contre le latéral, tu orientes la raquette pour compenser.
+      </p>
+    </article>
+  </section>
+
+  <section class="assistant" aria-labelledby="assistant-title">
+    <h2 id="assistant-title">Assistant de remise</h2>
+    <p class="hint">Décris le service que tu reçois, la réponse s'affiche en dessous.</p>
+    <form data-assistant onsubmit="return false">
+      <fieldset>
+        <legend>Effet principal</legend>
+        <label><input type="radio" name="spin" value="coupe-fort" checked /> Très coupé</label>
+        <label><input type="radio" name="spin" value="coupe" /> Un peu coupé</label>
+        <label><input type="radio" name="spin" value="sans" /> Sans effet</label>
+        <label><input type="radio" name="spin" value="lifte" /> Lifté</label>
+      </fieldset>
+      <fieldset>
+        <legend>Effet latéral</legend>
+        <label><input type="radio" name="side" value="aucun" checked /> Aucun</label>
+        <label><input type="radio" name="side" value="sortant" /> Comme un pendulaire</label>
+        <label><input type="radio" name="side" value="rentrant" /> Comme une pioche ou un revers</label>
+      </fieldset>
+      <fieldset>
+        <legend>Longueur</legend>
+        <label><input type="radio" name="length" value="court" checked /> Court</label>
+        <label><input type="radio" name="length" value="long" /> Long</label>
+      </fieldset>
+    </form>
+    <div class="answer" data-answer aria-live="polite"></div>
+  </section>
+
+  <section class="per-service">
+    <h2>Remettre les services du site</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Service reçu</th>
+            <th>Comment le reconnaître</th>
+            <th>Remise conseillée</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            perService.map((s) => (
+              <tr>
+                <td>
+                  <a href={url(`services/${s.id}/`)}>{title(s.id)}</a>
+                </td>
+                <td>{s.read}</td>
+                <td>{s.answer}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Les directions sont données pour un relanceur droitier face à un serveur droitier.</p>
+  </section>
+
+  <section class="rules">
+    <h2>Les erreurs les plus fréquentes en club</h2>
+    <ul>
+      <li><strong>Rester trop loin de la table</strong> sur un service court : avance le pied droit sous la table.</li>
+      <li><strong>Remettre toujours au même endroit</strong> : varie entre court, long, coin revers et coin coup droit.</li>
+      <li><strong>Remettre haut</strong> : une remise haute est une balle d'attaque offerte. Mieux vaut une remise simple et basse.</li>
+      <li><strong>Décider trop tôt</strong> : attends de voir le contact et le premier rebond avant de choisir ta remise.</li>
+    </ul>
+    <p>
+      Pour t'entraîner : <a href={url('exercices/lecture-effet/')}>Devine l'effet</a>, <a href={url('exercices/remise-courte/')}>Remettre court</a>, <a
+        href={url('exercices/remise-longue-coins/')}>Remise longue dans les coins</a
+      >, <a href={url('exercices/flip-poussette/')}>Flip ou poussette ?</a> ou tous les <a href={url('exercices/?theme=remise')}>exercices de remise</a>.
+    </p>
+  </section>
+</Base>
+
+<script>
+  type Rec = { name: string; level: 'Bases' | 'Intermédiaire' | 'Avancé'; how: string; link?: string };
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const ex = (id: string) => `${base}/exercices/${id}/`;
+  const form = document.querySelector<HTMLFormElement>('[data-assistant]')!;
+  const out = document.querySelector<HTMLElement>('[data-answer]')!;
+
+  const ANGLE: Record<string, string> = {
+    'coupe-fort': 'Raquette <strong>très ouverte</strong> (presque à plat, face vers le plafond). La balle tombe : vise plus haut que d’habitude.',
+    coupe: 'Raquette <strong>un peu ouverte</strong>.',
+    sans: 'Raquette <strong>presque verticale</strong>. Si tu l’ouvres comme sur un coupé, la balle monte et sort.',
+    lifte: 'Raquette <strong>fermée</strong> (face vers la table). Si tu l’ouvres, la balle part haute ou longue.',
+  };
+  const SIDE: Record<string, string> = {
+    aucun: '',
+    sortant:
+      'Effet latéral « pendulaire » : avec une raquette neutre, ta remise part vers <strong>ta droite</strong>. Oriente ta raquette vers ta gauche pour compenser, ou profite de l’effet en visant le revers adverse.',
+    rentrant:
+      'Effet latéral « rentrant » (pioche, revers) : avec une raquette neutre, ta remise part vers <strong>ta gauche</strong>. Oriente ta raquette vers ta droite pour compenser, ou profite de l’effet en visant le coup droit adverse.',
+  };
+
+  function recs(spin: string, length: string): Rec[] {
+    const backspin = spin === 'coupe-fort' || spin === 'coupe';
+    if (length === 'court' && backspin)
+      return [
+        { name: 'Poussette courte', level: 'Bases', how: 'Avance sous la table, touche la balle tôt, geste très court.', link: ex('remise-courte') },
+        { name: 'Poussette longue rapide', level: 'Bases', how: 'Basse et rapide, dans un coin, de préférence le revers adverse.', link: ex('remise-longue-coins') },
+        ...(spin === 'coupe'
+          ? [{ name: 'Flip', level: 'Avancé' as const, how: 'Possible car le coupé est léger : coude haut, frappe au sommet du rebond.', link: ex('remise-flip') }]
+          : []),
+      ];
+    if (length === 'court')
+      return [
+        { name: 'Flip', level: 'Intermédiaire', how: 'La meilleure réponse : la balle sans coupé se flippe facilement.', link: ex('remise-flip') },
+        { name: 'Remise courte, raquette moins ouverte', level: 'Bases', how: 'Raquette presque verticale, sinon la balle remonte.', link: ex('remise-courte') },
+        { name: 'Poussette longue', level: 'Bases', how: 'À éviter si tu ouvres trop : la balle sort ou devient haute.' },
+      ];
+    if (backspin)
+      return [
+        { name: 'Topspin d’ouverture', level: 'Bases', how: 'La raquette monte beaucoup, frappe la balle en descente.', link: ex('ouverture-sur-coupe') },
+        { name: 'Poussette longue', level: 'Bases', how: 'La solution sûre si tu n’es pas bien placé.', link: ex('remise-longue-coins') },
+      ];
+    return [
+      { name: 'Topspin ou contre-attaque', level: 'Bases', how: 'Raquette fermée, geste vers l’avant. C’est une balle à attaquer.', link: ex('topspin-sur-bloc') },
+      { name: 'Bloc', level: 'Bases', how: 'Si la balle est très rapide : raquette fermée, bras souple, place la balle loin de l’adversaire.', link: ex('bloc-place') },
+    ];
+  }
+
+  function render() {
+    const fd = new FormData(form);
+    const spin = String(fd.get('spin'));
+    const side = String(fd.get('side'));
+    const length = String(fd.get('length'));
+    const list = recs(spin, length)
+      .map(
+        (r) => `<li><strong>${r.name}</strong> <span class="lvl">${r.level}</span><br />${r.how}${r.link ? ` <a href="${r.link}">S’entraîner →</a>` : ''}</li>`,
+      )
+      .join('');
+    const pos =
+      length === 'court'
+        ? 'Avance le pied droit sous la table (même pour un revers), le haut du corps au-dessus de la balle.'
+        : 'Reste à distance normale et recule d’un petit pas si la balle est rapide.';
+    out.innerHTML = `
+      <div class="grid">
+        <div><h3>Angle de raquette</h3><p>${ANGLE[spin]}</p></div>
+        <div><h3>Placement</h3><p>${pos}</p></div>
+        ${SIDE[side] ? `<div><h3>Effet latéral</h3><p>${SIDE[side]}</p></div>` : ''}
+      </div>
+      <h3>Remises conseillées</h3>
+      <ol class="recs">${list}</ol>`;
+  }
+  form.addEventListener('change', render);
+  render();
+</script>
+
+<style>
+  .lead {
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .cards3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .cards3 article,
+  .assistant,
+  .rules {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.4rem 1.2rem 0.8rem;
+  }
+  .cards3 h2 {
+    font-size: 1.05rem;
+  }
+  .cards3 p {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .assistant {
+    border-color: var(--accent);
+  }
+  .hint {
+    color: var(--muted);
+    margin-top: -0.4rem;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0 0 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+  }
+  legend {
+    float: left;
+    width: 8.5rem;
+    font-weight: 600;
+  }
+  .answer :global(.grid) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+    margin-top: 0.8rem;
+  }
+  .answer :global(.grid > div) {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 0.2rem 0.9rem;
+  }
+  .answer :global(h3) {
+    font-size: 0.95rem;
+    margin: 0.6rem 0 0.3rem;
+  }
+  .answer :global(.recs li) {
+    margin-bottom: 0.5rem;
+  }
+  .answer :global(.lvl) {
+    font-size: 0.75rem;
+    background: var(--floor);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+  }
+  .per-service {
+    margin: 2rem 0;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--surface);
+    font-size: 0.93rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: var(--floor);
+  }
+  .note {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  @media (max-width: 600px) {
+    legend {
+      width: 100%;
+    }
+  }
+</style>

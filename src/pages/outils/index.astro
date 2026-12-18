@@ -1,0 +1,64 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+const tools = [
+  { href: url('outils/score/'), icon: '🔢', title: 'Compteur de score', text: 'Pour arbitrer un match à la table : manches en 11 points, service automatique, annulation.' },
+  { href: url('outils/minuteur/'), icon: '⏱', title: 'Minuteur d’entraînement', text: 'Effort, repos et séries avec des bips : idéal pour les exercices et la multiballe.' },
+  { href: url('seance/'), icon: '🎲', title: 'Générateur de séance', text: 'Une séance complète selon le nombre de joueurs, la durée et le matériel.' },
+  { href: url('remises/'), icon: '🎯', title: 'Assistant de remise', text: 'Décris le service reçu, il te dit quelle remise jouer et comment.' },
+];
+---
+
+<Base title="Outils" description="Outils pour l'entraînement de tennis de table : compteur de score, minuteur, générateur de séance.">
+  <h1>Outils</h1>
+  <p class="lead">À ouvrir sur ton téléphone pendant l'entraînement.</p>
+  <div class="grid">
+    {
+      tools.map((t) => (
+        <a class="card" href={t.href}>
+          <span class="icon" aria-hidden="true">
+            {t.icon}
+          </span>
+          <h2>{t.title}</h2>
+          <p>{t.text}</p>
+        </a>
+      ))
+    }
+  </div>
+</Base>
+
+<style>
+  .lead {
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .card:hover {
+    border-color: var(--accent);
+  }
+  .icon {
+    font-size: 1.8rem;
+  }
+  .card h2 {
+    font-size: 1.1rem;
+    margin: 0.3rem 0;
+  }
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+</style>
