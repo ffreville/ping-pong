@@ -17,16 +17,17 @@ animation:
     - { t: 1.25, x: 185, y: 8, z: 0, apex: 22, curve: 6, bounce: true }
     - { t: 1.6, x: 228, y: 2, z: 0, apex: 9, curve: 3, bounce: true }
   racket:
-    - { t: 0, x: -25, y: 25, z: 8, yaw: 0, pitch: 20, tip: 150 }
-    - { t: 0.3, x: -22, y: 50, z: 34, yaw: -20, pitch: 10, tip: 90 }
+    - { t: 0, x: -40, y: 22, z: 10, yaw: 0, pitch: 20, tip: 150 }
+    - { t: 0.3, x: -85, y: 28, z: 52, yaw: -20, pitch: 10, tip: 10 }
+    - { t: 0.43, x: -45, y: 20, z: 34, yaw: -30, pitch: 20, tip: 60 }
     - { t: 0.55, x: -13, y: 46, z: 10, yaw: -35, pitch: 30, tip: 100 }
     - { t: 0.72, x: -22, y: 28, z: 4, yaw: -40, pitch: 35, tip: 110 }
     - { t: 1.3, x: -2, y: 32, z: 18, yaw: 0, pitch: 10, tip: 150 }
   wrist: 0.3
   events:
     - { t: 0, label: Lancer, detail: "Coin revers, bien de profil : épaule gauche contre la table, jambes fléchies." }
-    - { t: 0.3, label: Armé, detail: "Main devant la poitrine à hauteur d'épaule, coude levé sur le côté. L'avant-bras est horizontal et la raquette le prolonge vers la gauche." }
-    - { t: 0.55, label: Contact, detail: "L'avant-bras pivote autour du coude, vers le bas et la droite, comme un coup de pioche. La raquette brosse l'arrière-gauche et le dessous de la balle." }
+    - { t: 0.3, label: Armé, detail: "Comme tu es de profil, la raquette part derrière toi : elle monte au-dessus de l'épaule droite, coude levé, comme une pioche qu'on lève." }
+    - { t: 0.55, label: Contact, detail: "Le buste pivote vers la table et ramène la raquette de l'arrière vers l'avant, en descendant. Au contact, elle va vers le bas et la droite : elle brosse l'arrière-gauche et le dessous de la balle." }
     - { t: 0.72, label: Fin du geste, detail: "Le buste pivote vers la table pendant la frappe. Le bras finit en bas, à droite, près de la hanche, et tu te retrouves face à la table pour la 3ᵉ balle." }
     - { t: 1.25, label: Rebond adverse, detail: "Court, au milieu de la table adverse." }
     - { t: 1.6, label: 2e rebond adverse, detail: "Le service reste court : l'adversaire doit le remettre en poussette ou en flip délicat." }
@@ -35,10 +36,10 @@ animation:
 ## Le geste, étape par étape
 
 1. **Position** : dans ton coin revers, **bien de profil, épaule gauche contre la table**. Fléchis bien les jambes : tu sers bas.
-2. **Prise** : classique ou légèrement pincée. Le **coude est levé**, et la **tête de raquette pointe sur le côté** (vers ta gauche), pas vers le haut comme pour le marteau.
+2. **Prise** : classique ou légèrement pincée. Au contact, la **tête de raquette pointe sur le côté** (vers ta gauche), pas vers le haut comme pour le marteau.
 3. **Lancer** : vertical, devant toi.
-4. **Armé** : tu restes de profil. La main monte **devant la poitrine, à hauteur d'épaule**, coude levé sur le côté. L'avant-bras est à l'horizontale et la raquette le prolonge vers la gauche.
-5. **Contact** : l'avant-bras **pivote autour du coude**, vers le bas et la droite, comme un coup de pioche. La raquette brosse l'**arrière-gauche** de la balle, un peu dessous pour le coupé.
+4. **Armé** : tu restes de profil, donc ta raquette est **derrière toi**. Monte-la **au-dessus de l'épaule droite**, coude levé, comme une pioche qu'on lève.
+5. **Contact** : le buste pivote vers la table et ramène la raquette **de l'arrière vers l'avant en descendant**, comme un coup de pioche. Au moment du contact, elle va vers le bas et vers la droite. La raquette brosse l'**arrière-gauche** de la balle, un peu dessous pour le coupé.
 6. **Fin du geste** : pendant la frappe, **le buste pivote vers la table**. Le bras finit **en bas à droite**, près de la hanche, et tu te retrouves face à la table, prêt pour la 3ᵉ balle.
 
 ## Points clés
