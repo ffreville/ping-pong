@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Recherche" description="Chercher un service, un exercice ou une page sur le site.">
+  <h1>Recherche</h1>
+  <input class="search" type="search" placeholder="Pioche, Falkenberg, poussette, règles…" data-q aria-label="Rechercher sur le site" autofocus />
+  <p class="count" data-count aria-live="polite"></p>
+  <ul class="results" data-results></ul>
+  <script is:inline define:vars={{ index: url('recherche.json') }}>
+    window.__searchIndex = index;
+  </script>
+</Base>
+
+<script>
+  type Item = { type: string; title: string; text: string; href: string; keys: string };
+  const input = document.querySelector<HTMLInputElement>('[data-q]')!;
+  const list = document.querySelector<HTMLElement>('[data-results]')!;
+  const count = document.querySelector<HTMLElement>('[data-count]')!;
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  let items: (Item & { n: string; nt: string })[] = [];
+
+  function run() {
+    const q = norm(input.value.trim());
+    const url = new URL(location.href);
+    if (q) url.searchParams.set('q', input.value.trim());
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+    if (!q) {
+      list.innerHTML = '';
+      count.textContent = 'Tape un mot : un service, un exercice, un coup, une règle…';
+      return;
+    }
+    const words = q.split(/\s+/);
+    const found = items
+      .filter((it) => words.every((w) => it.n.includes(w)))
+      .map((it) => ({ it, score: words.reduce((a, w) => a + (it.nt.includes(w) ? 3 : 1), 0) + (it.type === 'Page' ? 0.5 : 0) }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 40);
+    count.textContent = found.length ? `${found.length} résultat${found.length > 1 ? 's' : ''}` : 'Aucun résultat. Essaie un autre mot.';
+    list.innerHTML = found
+      .map(
+        ({ it }) =>
+          `<li><a href="${esc(it.href)}"><span class="type t-${esc(norm(it.type))}">${esc(it.type)}</span> <strong>${esc(it.title)}</strong></a><p>${esc(it.text)}</p></li>`,
+      )
+      .join('');
+  }
+
+  fetch((window as unknown as { __searchIndex: string }).__searchIndex)
+    .then((r) => r.json())
+    .then((data: Item[]) => {
+      items = data.map((it) => ({ ...it, n: norm(`${it.title} ${it.text} ${it.keys} ${it.type}`), nt: norm(it.title) }));
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) input.value = q;
+      run();
+    })
+    .catch(() => (count.textContent = 'La recherche n’a pas pu se charger.'));
+  input.addEventListener('input', run);
+</script>
+
+<style>
+  .search {
+    width: 100%;
+    max-width: 560px;
+    font: inherit;
+    font-size: 1.1rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .count {
+    color: var(--muted);
+  }
+  .results {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 720px;
+  }
+  .results :global(li) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+  }
+  .results :global(a) {
+    text-decoration: none;
+    color: var(--text);
+  }
+  .results :global(a:hover strong) {
+    color: var(--accent-strong);
+  }
+  .results :global(p) {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .results :global(.type) {
+    font-size: 0.72rem;
+    border-radius: 999px;
+    padding: 0.05rem 0.5rem;
+    background: var(--floor);
+    color: var(--muted);
+    vertical-align: 2px;
+  }
+  .results :global(.t-service) {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+  .results :global(.t-exercice) {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+</style>

@@ -1,0 +1,306 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+const steps = [
+  { name: 'Trottiner autour de la table', sec: 90, how: 'Petites foulées, de plus en plus vite. Le cœur doit monter un peu.' },
+  { name: 'Chevilles', sec: 30, how: 'Pointe du pied au sol, fais des cercles dans un sens puis dans l’autre. 15 s par pied.' },
+  { name: 'Montées de genoux', sec: 30, how: 'Sur place, genoux à hauteur de hanches, bras qui accompagnent.' },
+  { name: 'Hanches', sec: 30, how: 'Mains sur les hanches, grands cercles du bassin dans les deux sens.' },
+  { name: 'Rotations du buste', sec: 30, how: 'Pieds écartés, genoux souples, tourne les épaules à droite puis à gauche, comme pour un coup droit et un revers.' },
+  { name: 'Épaules', sec: 30, how: 'Grands cercles des bras vers l’avant, puis vers l’arrière. Sans forcer.' },
+  { name: 'Poignets et avant-bras', sec: 30, how: 'Mains jointes, cercles des poignets. Puis ouvre et ferme les mains vite.' },
+  { name: 'Fentes avant', sec: 45, how: 'Grand pas vers l’avant, genou arrière proche du sol, puis on revient. Alterne les jambes.' },
+  { name: 'Pas chassés latéraux', sec: 45, how: 'En position prête, déplace-toi de gauche à droite sur 2 mètres, sans croiser les pieds.' },
+  { name: 'Gestes à vide', sec: 60, how: 'Coup droit, revers, puis enchaîne avec un petit déplacement. Le geste doit être relâché.' },
+  { name: 'Petits sauts sur l’avant-pied', sec: 30, how: 'Rebonds rapides et légers, comme avant de recevoir un service.' },
+];
+const total = steps.reduce((a, s) => a + s.sec, 0);
+---
+
+<Base title="Échauffement et prévention" description="Routine d'échauffement guidée de 8 minutes pour le tennis de table, et conseils pour éviter les blessures.">
+  <h1>Échauffement et prévention</h1>
+  <p class="lead">
+    Un échauffement de 8 minutes avant de toucher la raquette : ton corps est prêt, tu joues mieux dès les premières balles et tu limites le risque de
+    blessure. Lance la routine guidée, le téléphone posé à côté de la table.
+  </p>
+
+  <section class="guide" data-guide>
+    <div class="now">
+      <p class="label" data-label>Prêt ?</p>
+      <h2 data-name>Échauffement complet · {Math.round(total / 60)} min</h2>
+      <p class="how" data-how>{steps.length} exercices enchaînés. Un bip annonce chaque changement.</p>
+      <div class="time" data-time></div>
+      <div class="bar"><span data-bar></span></div>
+      <p class="next" data-next></p>
+    </div>
+    <div class="controls">
+      <button type="button" class="primary" data-start>▶ Démarrer</button>
+      <button type="button" data-skip hidden>Passer ⏭</button>
+      <button type="button" data-stop hidden>Arrêter</button>
+    </div>
+  </section>
+
+  <ol class="steps" data-steps>
+    {
+      steps.map((s, i) => (
+        <li data-i={i}>
+          <strong>{s.name}</strong> <span class="sec">{s.sec} s</span>
+          <br />
+          <span class="how-small">{s.how}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <section class="prev">
+    <h2>Éviter les blessures</h2>
+    <div class="cards">
+      <article>
+        <h3>💪 Épaule</h3>
+        <p>Le topspin sollicite beaucoup l'épaule. Utilise tes jambes et la rotation du buste : le bras ne doit pas tout faire. Renforce l'épaule avec un élastique léger, rotations externes et internes.</p>
+      </article>
+      <article>
+        <h3>🦾 Coude et poignet</h3>
+        <p>Une douleur sur l'extérieur du coude vient souvent d'une prise trop serrée ou d'un geste trop « poignet ». Relâche la prise entre les coups. Une raquette trop lourde peut aussi en être la cause.</p>
+      </article>
+      <article>
+        <h3>🦴 Dos</h3>
+        <p>Plie les genoux plutôt que le dos pour aller chercher les balles basses. Ramasse les balles en fléchissant les jambes, ou avec un ramasse-balles.</p>
+      </article>
+      <article>
+        <h3>🦵 Genoux et chevilles</h3>
+        <p>Des chaussures de salle adaptées (semelle fine et adhérente) protègent les chevilles. Un sol glissant ou poussiéreux est un danger : signale-le.</p>
+      </article>
+    </div>
+    <h3>Après la séance</h3>
+    <ul>
+      <li>Retour au calme : quelques minutes de marche et de respiration.</li>
+      <li>Étirements doux et sans à-coups des épaules, des avant-bras, des cuisses et des mollets, 20 à 30 secondes chacun.</li>
+      <li>Bois régulièrement pendant et après la séance.</li>
+    </ul>
+    <p class="note">
+      Ces conseils sont généraux. Une douleur qui dure ou qui revient à chaque séance doit être vue par un médecin ou un kinésithérapeute.
+    </p>
+    <p>
+      Pour un échauffement à deux avec la balle : <a href={url('exercices/echauffement-complet/')}>Échauffement complet en 10 minutes</a>. Pour la
+      préparation physique : <a href={url('exercices/circuit-physique/')}>Circuit physique du pongiste</a>.
+    </p>
+  </section>
+
+  <script type="application/json" id="steps-data" set:html={JSON.stringify(steps)} />
+</Base>
+
+<script>
+  type Step = { name: string; sec: number; how: string };
+  const STEPS = JSON.parse(document.getElementById('steps-data')!.textContent!) as Step[];
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+  let idx = -1;
+  let left = 0;
+  let timer: number | undefined;
+  let audio: AudioContext | null = null;
+  let lock: { release(): Promise<void> } | null = null;
+
+  function beep(freq = 880, dur = 0.15) {
+    if (!audio) return;
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+    o.connect(g).connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime + dur);
+  }
+
+  function highlight() {
+    document.querySelectorAll<HTMLElement>('[data-steps] li').forEach((li) => {
+      const i = Number(li.dataset.i);
+      li.classList.toggle('current', i === idx);
+      li.classList.toggle('past', i < idx);
+    });
+  }
+
+  function go(i: number) {
+    idx = i;
+    if (idx >= STEPS.length) return finish();
+    const s = STEPS[idx];
+    left = s.sec;
+    $('[data-label]').textContent = `Exercice ${idx + 1} / ${STEPS.length}`;
+    $('[data-name]').textContent = s.name;
+    $('[data-how]').textContent = s.how;
+    $('[data-next]').textContent = idx + 1 < STEPS.length ? `Ensuite : ${STEPS[idx + 1].name}` : 'Dernier exercice !';
+    beep(988, 0.3);
+    highlight();
+    tick();
+  }
+
+  function tick() {
+    const s = STEPS[idx];
+    $('[data-time]').textContent = fmt(left);
+    $('[data-bar]').style.width = `${(100 * (s.sec - left)) / s.sec}%`;
+  }
+
+  function finish() {
+    stop();
+    $('[data-label]').textContent = 'Terminé';
+    $('[data-name]').textContent = 'Bravo, tu es prêt à jouer 🏓';
+    $('[data-how]').textContent = 'Commence par des échanges lents et réguliers avant d’accélérer.';
+    $('[data-next]').textContent = '';
+    $('[data-time]').textContent = '';
+    beep(660, 0.2);
+    setTimeout(() => beep(990, 0.4), 220);
+    idx = STEPS.length;
+    highlight();
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = undefined;
+    $('[data-start]').hidden = false;
+    $('[data-skip]').hidden = true;
+    $('[data-stop]').hidden = true;
+    lock?.release().catch(() => {});
+    lock = null;
+  }
+
+  $('[data-start]').addEventListener('click', async () => {
+    audio ??= new AudioContext();
+    await audio.resume();
+    try {
+      lock = await (navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock?.request('screen') ?? null;
+    } catch {
+      lock = null;
+    }
+    $('[data-start]').hidden = true;
+    $('[data-skip]').hidden = false;
+    $('[data-stop]').hidden = false;
+    go(0);
+    timer = window.setInterval(() => {
+      left--;
+      if (left <= 3 && left > 0) beep(660, 0.08);
+      if (left <= 0) go(idx + 1);
+      else tick();
+    }, 1000);
+  });
+  $('[data-skip]').addEventListener('click', () => go(idx + 1));
+  $('[data-stop]').addEventListener('click', () => {
+    stop();
+    idx = -1;
+    highlight();
+    $('[data-label]').textContent = 'Arrêté';
+  });
+</script>
+
+<style>
+  .lead {
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .guide {
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem;
+    text-align: center;
+    max-width: 640px;
+  }
+  .label {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .guide h2 {
+    margin: 0.2rem 0;
+  }
+  .how {
+    margin: 0.3rem auto;
+    max-width: 48ch;
+  }
+  .time {
+    font-size: 3.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    min-height: 1em;
+  }
+  .bar {
+    height: 8px;
+    background: var(--floor);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 0.5rem 0;
+  }
+  .bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.9s linear;
+  }
+  .next {
+    color: var(--muted);
+    font-size: 0.9rem;
+    min-height: 1.4em;
+  }
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .controls [hidden] {
+    display: none;
+  }
+  .steps {
+    max-width: 640px;
+    padding-left: 1.4rem;
+  }
+  .steps li {
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+  }
+  .steps li.current {
+    background: var(--accent-soft);
+  }
+  .steps li.past {
+    opacity: 0.5;
+  }
+  .sec {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .how-small {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .prev {
+    margin-top: 2rem;
+    max-width: 80ch;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+  }
+  .cards article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.1rem 1rem 0.5rem;
+  }
+  .cards h3 {
+    font-size: 1rem;
+  }
+  .cards p {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .note {
+    background: var(--floor);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+  }
+</style>

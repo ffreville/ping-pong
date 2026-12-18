@@ -1,0 +1,324 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+---
+
+<Base title="Tournoi entre amis" description="Organise une poule de tennis de table : tableau des rencontres, saisie des scores et classement automatique.">
+  <p class="crumbs"><a href={url('outils/')}>← Outils</a></p>
+  <h1>Tournoi entre amis</h1>
+  <p class="lead">
+    Tout le monde rencontre tout le monde. Entre les noms, le site prépare l'ordre des rencontres par tour, puis calcule le classement au fur et à
+    mesure des résultats.
+  </p>
+
+  <form class="setup" data-setup>
+    <label for="players">Joueurs <span class="hint">(un par ligne, de 3 à 12)</span></label>
+    <textarea id="players" name="players" rows="6" placeholder={'Alice\nBruno\nChloé\nDavid'} required></textarea>
+    <label
+      >Format des matchs
+      <select name="bestOf">
+        <option value="3">2 manches gagnantes</option>
+        <option value="5" selected>3 manches gagnantes</option>
+        <option value="1">1 manche</option>
+      </select>
+    </label>
+    <button type="submit" class="primary">Créer le tournoi</button>
+    <p class="error" data-error hidden></p>
+  </form>
+
+  <div data-tournament hidden>
+    <section>
+      <div class="row-head">
+        <h2>Classement</h2>
+        <button type="button" data-reset>Nouveau tournoi</button>
+      </div>
+      <div class="table-wrap">
+        <table class="standings">
+          <thead>
+            <tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>D</th><th>Manches</th><th>Pts</th></tr>
+          </thead>
+          <tbody data-standings></tbody>
+        </table>
+      </div>
+      <p class="hint">Victoire = 2 points, défaite = 1 point. À égalité de points : rencontre directe, puis différence de manches.</p>
+    </section>
+    <section>
+      <h2>Rencontres</h2>
+      <p class="hint" data-progress></p>
+      <div data-rounds></div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Match = { a: number; b: number; sa: number | null; sb: number | null };
+  type State = { players: string[]; bestOf: number; rounds: Match[][] };
+  const KEY = 'pingpong-tournoi';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  let state: State | null = null;
+  try {
+    state = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+  } catch {
+    state = null;
+  }
+  const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+  /** Méthode du cercle : chaque tour, tout le monde joue une fois (un exempt si nombre impair). */
+  function roundRobin(n: number): Match[][] {
+    const ids = [...Array(n).keys()];
+    if (n % 2) ids.push(-1);
+    const m = ids.length;
+    const rounds: Match[][] = [];
+    for (let r = 0; r < m - 1; r++) {
+      const round: Match[] = [];
+      for (let k = 0; k < m / 2; k++) {
+        const a = ids[k];
+        const b = ids[m - 1 - k];
+        if (a >= 0 && b >= 0) round.push(r % 2 ? { a: b, b: a, sa: null, sb: null } : { a, b, sa: null, sb: null });
+      }
+      rounds.push(round);
+      ids.splice(1, 0, ids.pop()!);
+    }
+    return rounds;
+  }
+
+  $('[data-setup]').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(ev.target as HTMLFormElement);
+    const players = String(fd.get('players'))
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const err = $('[data-error]');
+    const unique = new Set(players.map((p) => p.toLowerCase()));
+    if (players.length < 3 || players.length > 12) {
+      err.textContent = 'Il faut entre 3 et 12 joueurs.';
+      err.hidden = false;
+      return;
+    }
+    if (unique.size !== players.length) {
+      err.textContent = 'Deux joueurs ont le même nom : ajoute une initiale pour les distinguer.';
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    state = { players, bestOf: Number(fd.get('bestOf')), rounds: roundRobin(players.length) };
+    save();
+    render();
+  });
+
+  $('[data-reset]').addEventListener('click', () => {
+    if (!confirm('Effacer ce tournoi et en créer un nouveau ?')) return;
+    const names = state?.players.join('\n') ?? '';
+    state = null;
+    localStorage.removeItem(KEY);
+    $<HTMLTextAreaElement>('#players').value = names;
+    render();
+  });
+
+  const toWin = () => Math.ceil(state!.bestOf / 2);
+  const done = (m: Match) => m.sa !== null && m.sb !== null && Math.max(m.sa, m.sb) === toWin() && m.sa !== m.sb;
+
+  function standings() {
+    const s = state!;
+    const rows = s.players.map((name, i) => ({ i, name, p: 0, w: 0, l: 0, sw: 0, sl: 0 }));
+    const all = s.rounds.flat().filter(done);
+    for (const m of all) {
+      const A = rows[m.a];
+      const B = rows[m.b];
+      A.p++;
+      B.p++;
+      A.sw += m.sa!;
+      A.sl += m.sb!;
+      B.sw += m.sb!;
+      B.sl += m.sa!;
+      if (m.sa! > m.sb!) (A.w++, B.l++);
+      else (B.w++, A.l++);
+    }
+    const pts = (r: (typeof rows)[number]) => 2 * r.w + r.l;
+    const h2h = (x: number, y: number) => {
+      const m = all.find((m) => (m.a === x && m.b === y) || (m.a === y && m.b === x));
+      if (!m) return 0;
+      const xWon = (m.a === x ? m.sa! : m.sb!) > (m.a === x ? m.sb! : m.sa!);
+      return xWon ? -1 : 1;
+    };
+    return rows
+      .map((r) => ({ ...r, pts: pts(r) }))
+      .sort((x, y) => y.pts - x.pts || h2h(x.i, y.i) || y.sw - y.sl - (x.sw - x.sl) || y.sw - x.sw);
+  }
+
+  function render() {
+    const has = !!state;
+    $('[data-setup]').hidden = has;
+    $('[data-tournament]').hidden = !has;
+    if (!state) return;
+    const s = state;
+    $('[data-standings]').innerHTML = standings()
+      .map(
+        (r, k) =>
+          `<tr><td>${k + 1}</td><td><strong>${esc(r.name)}</strong></td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.sw}-${r.sl}</td><td><strong>${r.pts}</strong></td></tr>`,
+      )
+      .join('');
+    const total = s.rounds.flat().length;
+    const played = s.rounds.flat().filter(done).length;
+    $('[data-progress]').textContent =
+      played === total ? `Tournoi terminé ! Bravo à ${standings()[0].name} 🏆` : `${played} / ${total} rencontres jouées. Entre le nombre de manches gagnées par chaque joueur.`;
+    const max = toWin();
+    $('[data-rounds]').innerHTML = s.rounds
+      .map((round, ri) => {
+        const playing = new Set(round.flatMap((m) => [m.a, m.b]));
+        const bye = s.players.findIndex((_, i) => !playing.has(i));
+        return `<div class="round"><h3>Tour ${ri + 1}${bye >= 0 ? ` <span class="bye">exempt : ${esc(s.players[bye])}</span>` : ''}</h3>${round
+          .map((m, mi) => {
+            const ok = done(m);
+            const input = (side: 'sa' | 'sb') =>
+              `<input type="number" inputmode="numeric" min="0" max="${max}" value="${m[side] ?? ''}" data-r="${ri}" data-m="${mi}" data-side="${side}" aria-label="Manches gagnées par ${esc(s.players[side === 'sa' ? m.a : m.b])}" />`;
+            const winA = ok && m.sa! > m.sb!;
+            const winB = ok && m.sb! > m.sa!;
+            return `<div class="match${ok ? ' ok' : ''}"><span class="p${winA ? ' win' : ''}">${esc(s.players[m.a])}</span>${input('sa')}<span class="dash">–</span>${input('sb')}<span class="p right${winB ? ' win' : ''}">${esc(s.players[m.b])}</span></div>`;
+          })
+          .join('')}</div>`;
+      })
+      .join('');
+  }
+
+  $('[data-rounds]').addEventListener('change', (ev) => {
+    const el = ev.target as HTMLInputElement;
+    if (!el.dataset.side || !state) return;
+    const m = state.rounds[Number(el.dataset.r)][Number(el.dataset.m)];
+    const v = el.value === '' ? null : Math.max(0, Math.min(toWin(), Math.round(Number(el.value))));
+    m[el.dataset.side as 'sa' | 'sb'] = v;
+    save();
+    render();
+  });
+
+  render();
+</script>
+
+<style>
+  .crumbs {
+    margin: 0;
+  }
+  .lead,
+  .hint {
+    color: var(--muted);
+  }
+  .hint {
+    font-size: 0.88rem;
+  }
+  .setup {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.2rem;
+    display: grid;
+    gap: 0.6rem;
+    max-width: 480px;
+  }
+  .setup[hidden],
+  [data-tournament][hidden] {
+    display: none;
+  }
+  .setup label {
+    font-weight: 600;
+  }
+  textarea,
+  select {
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+  }
+  select {
+    margin-left: 0.4rem;
+  }
+  .setup button {
+    justify-self: start;
+  }
+  .error {
+    color: #b91c1c;
+    margin: 0;
+  }
+  .row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--surface);
+  }
+  th,
+  td {
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    text-align: left;
+  }
+  th {
+    background: var(--floor);
+    font-size: 0.85rem;
+  }
+  tbody :global(tr:first-child) {
+    background: #fffbeb;
+  }
+  [data-rounds] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0.8rem;
+  }
+  [data-rounds] :global(.round) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.2rem 0.9rem 0.7rem;
+  }
+  [data-rounds] :global(h3) {
+    font-size: 0.95rem;
+  }
+  [data-rounds] :global(.bye) {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  [data-rounds] :global(.match) {
+    display: grid;
+    grid-template-columns: 1fr 3rem auto 3rem 1fr;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--line);
+  }
+  [data-rounds] :global(.match.ok) {
+    color: var(--muted);
+  }
+  [data-rounds] :global(.p) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [data-rounds] :global(.p.right) {
+    text-align: right;
+  }
+  [data-rounds] :global(.p.win) {
+    color: var(--text);
+    font-weight: 700;
+  }
+  [data-rounds] :global(input) {
+    font: inherit;
+    width: 3rem;
+    text-align: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.25rem;
+  }
+</style>

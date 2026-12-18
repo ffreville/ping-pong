@@ -1,0 +1,285 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
+type Style = { id: string; icon: string; name: string; recognize: string; plan: string[]; avoid: string; ex?: { id: string; label: string } };
+const styles: Style[] = [
+  {
+    id: 'attaquant',
+    icon: '🔥',
+    name: 'L’attaquant topspin',
+    recognize: 'Il cherche à ouvrir sur tout ce qui est un peu long et joue loin de la table quand l’échange s’installe.',
+    plan: [
+      'Remets court ou très bas : il doit faire le premier pas vers la table.',
+      'Sers court et varie : il attend souvent un service long pour attaquer.',
+      'Bloque en changeant de direction plutôt qu’en accélérant : il doit se déplacer.',
+      'Vise son coude (le point de bascule entre coup droit et revers) sur les balles rapides.',
+    ],
+    avoid: 'Les poussettes longues et hautes : c’est exactement la balle qu’il attend.',
+    ex: { id: 'bloc-place', label: 'Bloc placé' },
+  },
+  {
+    id: 'bloqueur',
+    icon: '🧱',
+    name: 'Le bloqueur près de la table',
+    recognize: 'Il reste collé à la table, renvoie vite et utilise ta vitesse contre toi.',
+    plan: [
+      'Joue des topspins lents et très liftés : il ne peut pas réutiliser ta vitesse.',
+      'Alterne court et long pour le faire reculer puis revenir.',
+      'Vise les coins larges, surtout le coup droit, puis reviens au milieu.',
+      'Varie le rythme : un topspin lent, puis un rapide.',
+    ],
+    avoid: 'Frapper fort à chaque balle : ses blocs reviendront encore plus vite.',
+    ex: { id: 'changement-rythme', label: 'Changement de rythme' },
+  },
+  {
+    id: 'defenseur',
+    icon: '🛡️',
+    name: 'Le défenseur (coupeur)',
+    recognize: 'Il recule à 2 ou 3 mètres et renvoie des balles très coupées et basses.',
+    plan: [
+      'Sois patient : un topspin lent et sûr vaut mieux qu’un coup gagnant raté.',
+      'Alterne topspins et amorties courtes pour le faire revenir vers la table.',
+      'Lis son effet : il varie souvent entre très coupé et peu coupé avec le même geste.',
+      'Attaque au milieu du corps, puis dans les angles.',
+    ],
+    avoid: 'Pousser avec lui pendant 20 balles : il est plus régulier que toi dans ce registre.',
+    ex: { id: 'ouverture-sur-coupe', label: 'Ouverture sur coupé' },
+  },
+  {
+    id: 'picots',
+    icon: '🌵',
+    name: 'Le joueur à picots longs',
+    recognize: 'Une face de sa raquette (souvent le revers) renvoie la balle avec un effet bizarre, sans grand geste.',
+    plan: [
+      'Repère quelle face il utilise à chaque coup : la couleur de la face te dit déjà beaucoup.',
+      'Retiens la règle : il te renvoie ton effet inversé. Ton topspin revient coupé, ta poussette revient liftée ou flottante.',
+      'Joue sur son côté sans picots (souvent le coup droit) quand tu veux un échange « normal ».',
+      'Sur sa face picots, joue des balles sans effet ou très lentes : il ne peut rien en faire.',
+    ],
+    avoid: 'Les gros topspins répétés sur ses picots : la balle revient très coupée et tu finis dans le filet.',
+  },
+  {
+    id: 'gaucher',
+    icon: '🫲',
+    name: 'Le gaucher',
+    recognize: 'Les diagonales sont inversées : son coup droit est en face de ton revers.',
+    plan: [
+      'Ta diagonale coup droit arrive sur son revers : c’est souvent la bonne diagonale pour toi.',
+      'Son pendulaire tourne à l’inverse de celui d’un droitier : ta remise part de l’autre côté.',
+      'Sers long dans son coin coup droit (ton côté gauche) pour le sortir de la table.',
+      'Fais des échanges de préparation contre des gauchers au club avant les compétitions.',
+    ],
+    avoid: 'Jouer ton plan habituel sans adapter tes diagonales.',
+  },
+  {
+    id: 'regulier',
+    icon: '🔁',
+    name: 'Le joueur régulier qui ne rate pas',
+    recognize: 'Peu de coups gagnants, mais il remet tout sur la table et attend ta faute.',
+    plan: [
+      'Prépare tes points avec le service et la 3ᵉ balle : c’est là que tu prends l’initiative.',
+      'Varie longueurs et effets pour provoquer une balle un peu haute, puis attaque-la.',
+      'Garde une marge : vise à 20 cm des lignes, pas sur la ligne.',
+      'Accepte les longs échanges, ne t’énerve pas.',
+    ],
+    avoid: 'Vouloir finir le point trop tôt sur une balle difficile.',
+    ex: { id: 'match-pas-de-faute-directe', label: 'Match sans faute directe' },
+  },
+];
+---
+
+<Base title="Tactique" description="Tactique au tennis de table : jouer contre un attaquant, un bloqueur, un défenseur, des picots, un gaucher, et préparer un match.">
+  <h1>Tactique</h1>
+  <p class="lead">
+    En club, on gagne souvent un match en <strong>changeant de plan au bon moment</strong>, pas en jouant plus fort. Reconnais le style de ton adversaire et
+    applique le plan correspondant.
+  </p>
+
+  <nav class="jump" aria-label="Styles d'adversaires">
+    {styles.map((s) => <a href={`#${s.id}`}>{s.icon} {s.name.replace(/^L’|^Le /, '')}</a>)}
+  </nav>
+
+  <div class="styles">
+    {
+      styles.map((s) => (
+        <article id={s.id}>
+          <h2>
+            <span aria-hidden="true">{s.icon}</span> {s.name}
+          </h2>
+          <p class="recognize">
+            <strong>Le reconnaître :</strong> {s.recognize}
+          </p>
+          <h3>Ton plan</h3>
+          <ul>
+            {s.plan.map((p) => (
+              <li>{p}</li>
+            ))}
+          </ul>
+          <p class="avoid">
+            <strong>À éviter :</strong> {s.avoid}
+          </p>
+          {s.ex && (
+            <p class="ex">
+              S’entraîner : <a href={url(`exercices/${s.ex.id}/`)}>{s.ex.label} →</a>
+            </p>
+          )}
+        </article>
+      ))
+    }
+  </div>
+
+  <section class="match">
+    <h2>Préparer et gérer un match</h2>
+    <div class="steps">
+      <div>
+        <h3>Avant</h3>
+        <ul>
+          <li>Échauffe-toi 10 minutes, avec la raquette et sans.</li>
+          <li>Pendant les 2 minutes d’échauffement à la table, teste son coup droit, son revers et regarde ses revêtements.</li>
+          <li>Choisis 2 ou 3 services de départ que tu maîtrises.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Pendant la manche</h3>
+        <ul>
+          <li>Retiens où tu gagnes et où tu perds tes points.</li>
+          <li>Entre deux points, un rituel court : respiration, regard sur la raquette, plan pour le point suivant.</li>
+          <li>Sur un service qui marche, rejoue-le… jusqu’à ce qu’il s’adapte.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Entre deux manches</h3>
+        <ul>
+          <li>Une seule idée à changer, pas cinq.</li>
+          <li>Si tu as perdu la manche largement, change franchement : services, rythme, placement.</li>
+          <li>Garde ton temps mort pour un moment clé (souvent un retard de 3–4 points en fin de manche).</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Après</h3>
+        <ul>
+          <li>Note dans ton <a href={url('carnet/')}>carnet</a> ce qui a marché et ce qui a coûté des points.</li>
+          <li>Choisis un thème pour la prochaine séance.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="score-tips">
+    <h2>Selon le score</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Situation</th><th>Ce qui marche souvent</th></tr></thead>
+        <tbody>
+          <tr><td>Tu mènes largement</td><td>Garde le même plan. Ne te relâche pas sur les remises : c’est là que les retours commencent.</td></tr>
+          <tr><td>Tu es mené largement</td><td>Change quelque chose de visible : services, placement, rythme. Le score n’a plus d’enjeu, ose.</td></tr>
+          <tr><td>Fin de manche serrée (9-9, 10-10…)</td><td>Ton service le plus sûr, pas le plus risqué. Une remise basse et placée plutôt qu’un flip incertain.</td></tr>
+          <tr><td>Belle (5ᵉ manche)</td><td>Pars fort dès le premier point : un retard de 3 points dans une manche à 11 est difficile à combler.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lead {
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0;
+  }
+  .jump a {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.25rem 0.8rem;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .styles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .styles article,
+  .match {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.2rem 1.2rem 0.8rem;
+    scroll-margin-top: 1rem;
+  }
+  .styles article:target {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .styles h2 {
+    font-size: 1.15rem;
+  }
+  .styles h3 {
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+  }
+  .styles ul {
+    padding-left: 1.2rem;
+    margin-top: 0.2rem;
+  }
+  .recognize {
+    color: var(--muted);
+  }
+  .avoid {
+    background: #fef2f2;
+    border-radius: 8px;
+    padding: 0.4rem 0.7rem;
+    font-size: 0.93rem;
+  }
+  .ex {
+    margin: 0.4rem 0 0;
+    font-size: 0.93rem;
+  }
+  .match {
+    margin-top: 2rem;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.8rem;
+  }
+  .steps h3 {
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+  .steps ul {
+    padding-left: 1.1rem;
+    margin-top: 0.2rem;
+    font-size: 0.93rem;
+  }
+  .score-tips {
+    margin-top: 2rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--surface);
+    font-size: 0.93rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    background: var(--floor);
+  }
+</style>

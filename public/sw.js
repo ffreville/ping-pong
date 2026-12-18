@@ -1,8 +1,8 @@
 // Service worker : le site reste utilisable sans réseau (gymnase, sous-sol…).
 // Pages : réseau d'abord, copie en cache sinon. Fichiers (JS, CSS, images) : cache d'abord, mise à jour en arrière-plan.
-const CACHE = 'pingpong-v1';
+const CACHE = 'pingpong-v2';
 const BASE = new URL(self.registration.scope).pathname;
-const PRECACHE = ['', 'outils/', 'outils/score/', 'outils/minuteur/', 'seance/', 'exercices/', 'services/', 'remises/', 'carnet/', 'favoris/', 'programmes/', 'regles/'].map(
+const PRECACHE = ['', 'outils/', 'outils/score/', 'outils/minuteur/', 'seance/', 'exercices/', 'services/', 'remises/', 'carnet/', 'favoris/', 'programmes/', 'regles/', 'tactique/', 'echauffement/', 'outils/quiz/', 'outils/tournoi/', 'recherche/', 'recherche.json'].map(
   (p) => BASE + p,
 );
 

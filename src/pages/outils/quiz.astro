@@ -1,0 +1,226 @@
+---
+import Base from '../../layouts/Base.astro';
+import { url } from '../../lib/url';
+
+type Q = { q: string; options: string[]; answer: number; why: string; cat: 'Règles' | 'Effets' | 'Technique' | 'Tactique' };
+const questions: Q[] = [
+  { cat: 'Règles', q: 'À combien de points se gagne une manche ?', options: ['11, avec 2 points d’écart', '11, même avec 1 point d’écart', '21, avec 2 points d’écart'], answer: 0, why: 'Une manche se gagne à 11 avec 2 points d’écart : à 10-10, on continue jusqu’à 12-10, 13-11…' },
+  { cat: 'Règles', q: 'À 10-10, comment change le service ?', options: ['À chaque point', 'Tous les 2 points', 'Il ne change plus'], answer: 0, why: 'À partir de 10-10, chaque joueur ne sert plus qu’un seul point.' },
+  { cat: 'Règles', q: 'À quelle hauteur minimum faut-il lancer la balle au service ?', options: ['16 cm', '5 cm', '30 cm'], answer: 0, why: 'La balle est lancée presque verticalement, à au moins 16 cm, depuis la paume ouverte.' },
+  { cat: 'Règles', q: 'Le service touche le filet puis tombe bien chez l’adversaire. Que se passe-t-il ?', options: ['On rejoue le service', 'Point pour le serveur', 'Point pour le relanceur'], answer: 0, why: 'C’est une balle à remettre (« let ») : on rejoue, sans limite.' },
+  { cat: 'Règles', q: 'La balle touche l’arête (le bord supérieur) de la table. Elle est…', options: ['Bonne', 'Faute', 'À rejouer'], answer: 0, why: 'L’arête fait partie de la surface de jeu. Le côté vertical de la table, lui, n’en fait pas partie.' },
+  { cat: 'Règles', q: 'Pendant l’échange, tu poses ta main libre sur la table. Résultat ?', options: ['Point perdu', 'Rien, c’est autorisé', 'Balle à rejouer'], answer: 0, why: 'La main libre ne doit pas toucher la table pendant l’échange.' },
+  { cat: 'Règles', q: 'En double, où doit aller le service ?', options: ['En diagonale, de la demi-table droite à la demi-table droite', 'N’importe où', 'Tout droit, dans la demi-table en face'], answer: 0, why: 'En double, le service part de ta demi-table droite vers la demi-table droite adverse, en diagonale.' },
+  { cat: 'Règles', q: 'Dans la manche décisive, quand change-t-on de côté ?', options: ['Quand un joueur atteint 5 points', 'À 6-6', 'On ne change pas'], answer: 0, why: 'Dans la dernière manche possible, on change de côté dès que l’un des joueurs atteint 5 points.' },
+  { cat: 'Règles', q: 'Combien de temps morts a chaque joueur par match ?', options: ['Un, d’une minute', 'Un par manche', 'Aucun'], answer: 0, why: 'Chaque joueur ou paire a droit à un temps mort d’une minute par match.' },
+  { cat: 'Effets', q: 'Une balle coupée (rétro) touchée avec une raquette verticale part…', options: ['Dans le filet', 'Trop haut et trop long', 'Bien droit'], answer: 0, why: 'Le coupé fait « tomber » la balle sur ta raquette : il faut ouvrir la raquette pour compenser.' },
+  { cat: 'Effets', q: 'Contre une balle liftée (topspin), il faut…', options: ['Fermer la raquette', 'Ouvrir la raquette', 'Mettre la raquette à plat'], answer: 0, why: 'Le lift fait monter la balle sur ta raquette : ferme-la (face vers la table) pour la garder basse.' },
+  { cat: 'Effets', q: 'Comment reconnaître l’effet d’un service le plus sûrement ?', options: ['En regardant la direction de la raquette au contact', 'En regardant le geste avant le contact', 'En regardant la balle après le rebond'], answer: 0, why: 'Le geste avant et après sert souvent à tromper. Le contact dit la vérité.' },
+  { cat: 'Effets', q: 'Après un service pendulaire (droitier), ta remise avec une raquette neutre part vers…', options: ['Ta droite', 'Ta gauche', 'Tout droit'], answer: 0, why: 'L’effet latéral du pendulaire fait partir la balle vers ta droite : oriente la raquette vers la gauche pour compenser.' },
+  { cat: 'Effets', q: 'Un « faux effet » est un service…', options: ['Qui imite un geste à effet mais part presque sans rotation', 'Qui a beaucoup d’effet', 'Interdit en compétition'], answer: 0, why: 'Il est autorisé et très efficace : l’adversaire ouvre trop sa raquette et la balle monte.' },
+  { cat: 'Effets', q: 'Une balle coupée, après le rebond…', options: ['Ralentit et reste basse', 'Accélère et plonge', 'Dévie toujours sur le côté'], answer: 0, why: 'Le rétro freine la balle au rebond. C’est le topspin qui accélère et plonge.' },
+  { cat: 'Effets', q: 'Contre un joueur à picots longs, ton topspin revient souvent…', options: ['Coupé', 'Encore plus lifté', 'Sans changement'], answer: 0, why: 'Les picots longs inversent l’effet : ton lift revient en coupé.' },
+  { cat: 'Technique', q: 'Sur un service court, le relanceur droitier avance en général…', options: ['Le pied droit sous la table', 'Le pied gauche', 'Il recule'], answer: 0, why: 'Avancer le pied droit sous la table permet d’atteindre la balle tôt, même en revers.' },
+  { cat: 'Technique', q: 'Un flip, c’est…', options: ['Une petite attaque au-dessus de la table sur une balle courte', 'Un service en crochet', 'Une défense loin de la table'], answer: 0, why: 'Le flip se joue sur balle courte, avec le poignet, au sommet du rebond.' },
+  { cat: 'Technique', q: 'Pour ouvrir sur une balle coupée, la raquette va surtout…', options: ['Vers le haut', 'Vers le bas', 'Vers l’arrière'], answer: 0, why: 'Contre le coupé, le geste monte davantage pour soulever la balle.' },
+  { cat: 'Technique', q: 'Le « pivot », c’est…', options: ['Se déplacer pour jouer un coup droit depuis le coin revers', 'Tourner la raquette entre deux coups', 'Un service'], answer: 0, why: 'Le pivot permet d’utiliser ton coup droit, souvent plus puissant, depuis le coin revers.' },
+  { cat: 'Technique', q: 'Le Falkenberg enchaîne…', options: ['Revers, coup droit côté revers, coup droit côté coup droit', 'Trois services', 'Trois poussettes'], answer: 0, why: 'C’est un exercice classique de jeu de jambes et de pivot.' },
+  { cat: 'Tactique', q: 'Contre un attaquant topspin, la remise la plus dangereuse pour toi est…', options: ['Une poussette longue et haute', 'Une remise courte et basse', 'Un bloc placé'], answer: 0, why: 'La poussette longue et haute est la balle qu’il attend pour ouvrir.' },
+  { cat: 'Tactique', q: 'Contre un bloqueur collé à la table, qu’est-ce qui marche souvent ?', options: ['Des topspins lents et très liftés', 'Frapper fort à chaque balle', 'Pousser tout le match'], answer: 0, why: 'Il ne peut pas réutiliser ta vitesse sur une balle lente et liftée.' },
+  { cat: 'Tactique', q: 'À 9-9 en fin de manche, quel service choisir ?', options: ['Ton service le plus sûr', 'Un nouveau service jamais tenté', 'Le plus rapide possible'], answer: 0, why: 'En fin de manche, la faute directe coûte cher : joue ce que tu maîtrises.' },
+  { cat: 'Tactique', q: 'Contre un gaucher, ta diagonale coup droit arrive sur…', options: ['Son revers', 'Son coup droit', 'Son coude'], answer: 0, why: 'Les diagonales sont inversées face à un gaucher.' },
+  { cat: 'Tactique', q: 'Entre deux manches, combien d’idées changer ?', options: ['Une seule, claire', 'Le plus possible', 'Aucune, jamais'], answer: 0, why: 'Une consigne simple s’applique. Cinq consignes s’oublient au premier point.' },
+];
+---
+
+<Base title="Quiz" description="Teste tes connaissances sur le tennis de table : règles, effets, technique et tactique.">
+  <p class="crumbs"><a href={url('outils/')}>← Outils</a></p>
+  <h1>Quiz du pongiste</h1>
+  <p class="lead">10 questions tirées au hasard sur les règles, les effets, la technique et la tactique. Chaque réponse est expliquée.</p>
+
+  <section class="quiz" data-quiz aria-live="polite">
+    <div class="head">
+      <span data-progress></span>
+      <span data-cat class="cat"></span>
+    </div>
+    <h2 data-question></h2>
+    <div class="options" data-options></div>
+    <p class="why" data-why hidden></p>
+    <button type="button" class="primary" data-next hidden>Question suivante →</button>
+  </section>
+
+  <section class="result" data-result hidden>
+    <h2 data-score></h2>
+    <p data-comment></p>
+    <p class="best" data-best></p>
+    <button type="button" class="primary" data-restart>Rejouer avec d’autres questions</button>
+    <p>
+      Pour réviser : <a href={url('regles/')}>règles du jeu</a>, <a href={url('remises/')}>retours de service</a>, <a href={url('tactique/')}>tactique</a>, <a
+        href={url('lexique/')}>lexique</a
+      >.
+    </p>
+  </section>
+
+  <script type="application/json" id="quiz-data" set:html={JSON.stringify(questions)} />
+</Base>
+
+<script>
+  type Q = { q: string; options: string[]; answer: number; why: string; cat: string };
+  const ALL = JSON.parse(document.getElementById('quiz-data')!.textContent!) as Q[];
+  const N = 10;
+  const BEST = 'pingpong-quiz-best';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const quiz = $('[data-quiz]');
+  const result = $('[data-result]');
+
+  let round: { q: Q; order: number[] }[] = [];
+  let i = 0;
+  let score = 0;
+
+  function shuffle<T>(a: T[]): T[] {
+    const r = [...a];
+    for (let k = r.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [r[k], r[j]] = [r[j], r[k]];
+    }
+    return r;
+  }
+
+  function start() {
+    round = shuffle(ALL)
+      .slice(0, N)
+      .map((q) => ({ q, order: shuffle(q.options.map((_, k) => k)) }));
+    i = 0;
+    score = 0;
+    quiz.hidden = false;
+    result.hidden = true;
+    show();
+  }
+
+  function show() {
+    const { q, order } = round[i];
+    $('[data-progress]').textContent = `Question ${i + 1} / ${N} · ${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''}`;
+    $('[data-cat]').textContent = q.cat;
+    $('[data-question]').textContent = q.q;
+    const box = $('[data-options]');
+    box.innerHTML = '';
+    for (const k of order) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = q.options[k];
+      b.dataset.k = String(k);
+      b.addEventListener('click', () => answer(k));
+      box.append(b);
+    }
+    $('[data-why]').hidden = true;
+    $('[data-next]').hidden = true;
+  }
+
+  function answer(k: number) {
+    const { q } = round[i];
+    const ok = k === q.answer;
+    if (ok) score++;
+    document.querySelectorAll<HTMLButtonElement>('[data-options] button').forEach((b) => {
+      b.disabled = true;
+      const bk = Number(b.dataset.k);
+      if (bk === q.answer) b.classList.add('good');
+      else if (bk === k) b.classList.add('bad');
+    });
+    const why = $('[data-why]');
+    why.innerHTML = `<strong>${ok ? '✅ Bonne réponse.' : '❌ Raté.'}</strong> ${q.why}`;
+    why.hidden = false;
+    const next = $<HTMLButtonElement>('[data-next]');
+    next.textContent = i + 1 < N ? 'Question suivante →' : 'Voir mon score';
+    next.hidden = false;
+    next.focus();
+  }
+
+  function finish() {
+    quiz.hidden = true;
+    result.hidden = false;
+    const best = Math.max(score, Number(localStorage.getItem(BEST) ?? 0));
+    localStorage.setItem(BEST, String(best));
+    $('[data-score]').textContent = `${score} / ${N}`;
+    $('[data-comment]').textContent =
+      score === N ? 'Parfait ! Tu pourrais arbitrer et entraîner.' : score >= 7 ? 'Très bien, tu connais ton sujet.' : score >= 4 ? 'Pas mal ! Quelques révisions et ce sera parfait.' : 'C’est le moment de lire les fiches du site.';
+    $('[data-best]').textContent = `Ton meilleur score : ${best} / ${N}`;
+  }
+
+  $('[data-next]').addEventListener('click', () => {
+    i++;
+    if (i < N) show();
+    else finish();
+  });
+  $('[data-restart]').addEventListener('click', start);
+  start();
+</script>
+
+<style>
+  .crumbs {
+    margin: 0;
+  }
+  .lead {
+    color: var(--muted);
+  }
+  .quiz,
+  .result {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem 1.3rem;
+    max-width: 640px;
+  }
+  .quiz[hidden],
+  .result[hidden] {
+    display: none;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .cat {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    border-radius: 999px;
+    padding: 0 0.6rem;
+  }
+  .quiz h2 {
+    font-size: 1.2rem;
+  }
+  .options {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .options :global(button) {
+    text-align: left;
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+  }
+  .options :global(button.good) {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    opacity: 1;
+  }
+  .options :global(button.bad) {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+    opacity: 1;
+  }
+  .why {
+    background: var(--floor);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+  }
+  .result h2 {
+    font-size: 2.4rem;
+    margin: 0.3rem 0;
+  }
+  .best {
+    color: var(--muted);
+  }
+</style>
